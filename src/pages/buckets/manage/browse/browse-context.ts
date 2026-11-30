@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import { ObjectDnd } from "./use-object-dnd";
 
 export type BrowseContextValue = {
   prefix: string;
@@ -9,6 +10,8 @@ export type BrowseContextValue = {
   openMove: (keys: string[]) => void;
   deleteKeys: (keys: string[]) => Promise<boolean>;
   isDeleting: boolean;
+  /** Dragging entries onto folders to move them. */
+  dnd: ObjectDnd;
 };
 
 export const BrowseContext = createContext<BrowseContextValue | null>(null);

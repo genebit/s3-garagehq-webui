@@ -112,3 +112,32 @@ export const describeKeys = (keys: string[]) => {
     .filter(Boolean)
     .join(" and ");
 };
+
+/** The folder a key is in: "a/b/c.txt" → "a/b/", "a/b/" → "a/", "x" → "". */
+export const parentPrefix = (key: string) => {
+  const trimmed = key.endsWith("/") ? key.slice(0, -1) : key;
+  return trimmed.slice(0, trimmed.lastIndexOf("/") + 1);
+};
+
+/** Whether `keys` can be moved into the folder `dest` ("" is the bucket
+ * root): not into a folder being moved or anywhere inside one, and not when
+ * every item is already in `dest`. */
+export const canMoveInto = (dest: string, keys: string[]) =>
+  keys.length > 0 &&
+  !keys.some((k) => k.endsWith("/") && dest.startsWith(k)) &&
+  keys.some((k) => parentPrefix(k) !== dest);
+
+/** Summary of items that could not be moved, e.g. `"a.txt" and 2 more`. */
+export const describeFailures = (items: string[]) => {
+  const names = items.slice(0, 2).map((k) => `"${keyName(k)}"`);
+  const rest = items.length - names.length;
+  return rest > 0 ? `${names.join(", ")} and ${rest} more` : names.join(" and ");
+};
+
+/** Label of a destination folder for messages: its name, or the bucket. */
+export const folderLabel = (prefix: string, bucketName: string) =>
+  prefix ? keyName(prefix) : bucketName;
+
+/** Human count of items for drag labels and toasts. */
+export const describeCount = (keys: string[]) =>
+  keys.length === 1 ? `"${keyName(keys[0])}"` : plural(keys.length, "item");

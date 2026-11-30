@@ -17,6 +17,7 @@ import { keyName, objectPath, splitExtension } from "./browse-utils";
 import FileTypeIcon from "./file-type-icon";
 import { ObjectContextMenu, ObjectRowMenu } from "./object-menu";
 import {
+  dndProps,
   ObjectRow,
   ObjectSortKey,
   ObjectViewProps,
@@ -40,6 +41,7 @@ const ObjectGrid = ({
   menuTarget,
   sort,
   onSortChange,
+  dnd,
 }: ObjectViewProps) => {
   const selecting = selected.length > 0;
 
@@ -71,6 +73,7 @@ const ObjectGrid = ({
                 target={menuTarget(row.key)}
               >
                 <Tile
+                  {...dndProps(dnd, row)}
                   row={row}
                   bucketName={bucketName}
                   selected={selected.includes(row.key)}
@@ -127,6 +130,8 @@ const Tile = ({
         "group relative rounded-lg border bg-card transition-colors hover:bg-muted/50",
         "data-[state=selected]:border-primary/60 data-[state=selected]:bg-muted",
         "data-[active]:border-primary data-[active]:ring-1 data-[active]:ring-primary",
+        "data-[dragging]:opacity-50 data-[droppable]:border-dashed data-[droppable]:border-primary/60",
+        "data-[drop-target]:border-solid data-[drop-target]:border-primary data-[drop-target]:bg-primary/10 data-[drop-target]:ring-2 data-[drop-target]:ring-primary",
         flashIndex >= 0 && "animate-row-flash",
         className
       )}
@@ -188,6 +193,7 @@ const TileIcon = ({ row, name, url }: { row: ObjectRow; name: string; url: strin
         src={url + "?thumb=1&size=256"}
         alt=""
         loading="lazy"
+        draggable={false}
         className="h-full w-full object-cover"
         onError={() => setFailed(true)}
       />

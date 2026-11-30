@@ -8,11 +8,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import Button from "@/components/ui/button";
-import { useBrowseObjects, useMoveObjects } from "./hooks";
+import { useBrowseObjects } from "./hooks";
 import { useBucketContext } from "../context";
-import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { handleError } from "@/lib/utils";
+import { useMoveKeys } from "./use-move-keys";
 import { ChevronRight, CornerLeftUp, Folder, FolderInput, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +19,8 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   items: string[];
   currentPrefix: string;
-  onMoved: () => void;
+  /** Called with the keys that were moved. */
+  onMoved: (keys: string[]) => void;
 };
 
 const MoveDialog = ({
@@ -33,22 +32,18 @@ const MoveDialog = ({
 }: Props) => {
   const { bucketName } = useBucketContext();
   const [destination, setDestination] = useState("");
-  const queryClient = useQueryClient();
 
   const { data, isLoading } = useBrowseObjects(bucketName, {
     prefix: destination,
     limit: 1000,
   });
 
-  const moveObjects = useMoveObjects(bucketName, {
-    onSuccess: (res) => {
-      toast.success(`Moved ${res.moved} object(s)!`);
-      queryClient.invalidateQueries({ queryKey: ["browse", bucketName] });
-      onOpenChange(false);
-      onMoved();
-    },
-    onError: handleError,
-  });
+  const moveKeys = useMoveKeys(onMoved);
+
+  const onMove = async () => {
+    await moveKeys.run(items, destination);
+    onOpenChange(false);
+  };
 
   // Folders being moved cannot receive themselves or their own subtree.
   const movingFolders = useMemo(
@@ -177,9 +172,9 @@ const MoveDialog = ({
           <Button
             variant="default"
             icon={FolderInput}
-            disabled={!canMoveHere || moveObjects.isPending}
-            loading={moveObjects.isPending}
-            onClick={() => moveObjects.mutate({ items, destination })}
+            disabled={!canMoveHere || moveKeys.isPending}
+            loading={moveKeys.isPending}
+            onClick={onMove}
           >
             Move here
           </Button>

@@ -65,16 +65,23 @@ export const useDeleteObjects = (
   });
 };
 
+export type MoveResult = {
+  moved: number;
+  /** Items that could not be moved; the others were. */
+  failed: { item: string; error: string }[];
+};
+
 export const useMoveObjects = (
   bucket: string,
   options?: UseMutationOptions<
-    { moved: number },
+    MoveResult,
     Error,
     { items: string[]; destination: string }
   >
 ) => {
   return useMutation({
-    mutationFn: (body) => api.post(`/browse/${bucket}`, { body }),
+    mutationFn: (body) =>
+      api.post<MoveResult>(`/browse/${encodeURIComponent(bucket)}`, { body }),
     ...options,
   });
 };

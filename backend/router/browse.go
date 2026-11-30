@@ -309,7 +309,8 @@ func (b *Browse) DeleteObject(w http.ResponseWriter, r *http.Request) {
 }
 
 // MoveObjects moves files and folders to another (possibly nested) prefix in
-// the same bucket. S3 has no native move, so this copies then deletes.
+// the same bucket. Each item is moved on its own: one that fails is reported
+// in "failed" and the rest are still moved.
 func (b *Browse) MoveObjects(w http.ResponseWriter, r *http.Request) {
 	bucket := r.PathValue("bucket")
 
@@ -337,28 +338,61 @@ func (b *Browse) MoveObjects(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ctx := context.Background()
-	moved := 0
+	result := moveItems(r.Context(), client, bucket, body.Items, dest)
 
-	for _, item := range body.Items {
+	level := "INFO"
+	if len(result.Failed) > 0 {
+		level = "WARN"
+	}
+	utils.Audit(r, level, fmt.Sprintf("User %s moved %d item(s) in bucket %q to %q (%d failed)", utils.AuditUser(r), result.Moved, bucket, destinationLabel(dest), len(result.Failed)), map[string]interface{}{
+		"event":       "object_move",
+		"bucket":      bucket,
+		"items":       body.Items,
+		"destination": dest,
+		"moved":       result.Moved,
+		"failed":      result.Failed,
+	})
+
+	utils.ResponseSuccess(w, result)
+}
+
+type moveFailure struct {
+	Item  string `json:"item"`
+	Error string `json:"error"`
+}
+
+type moveResult struct {
+	// Moved counts objects, so a folder adds one per object inside it.
+	Moved  int           `json:"moved"`
+	Failed []moveFailure `json:"failed"`
+}
+
+// moveItems moves each item (a key, or a folder prefix ending in "/") into
+// dest, continuing past failures. Items already in dest are skipped.
+func moveItems(ctx context.Context, client s3API, bucket string, items []string, dest string) moveResult {
+	result := moveResult{Failed: []moveFailure{}}
+	fail := func(item string, err error) {
+		result.Failed = append(result.Failed, moveFailure{Item: item, Error: err.Error()})
+	}
+
+	for _, item := range items {
 		if item == "" {
 			continue
 		}
 
 		if strings.HasSuffix(item, "/") {
-			// Prevent moving a folder into itself or its own subtree.
+			// A folder cannot go into itself or its own subtree.
 			if strings.HasPrefix(dest, item) {
-				utils.ResponseErrorStatus(w, fmt.Errorf("cannot move folder %q into itself", item), http.StatusBadRequest)
-				return
+				fail(item, errors.New("cannot move a folder into itself"))
+				continue
 			}
 
 			folderName := lastSegment(strings.TrimSuffix(item, "/")) + "/"
 			n, err := moveObjectsWithPrefix(ctx, client, bucket, item, dest+folderName)
+			result.Moved += n
 			if err != nil {
-				utils.ResponseError(w, fmt.Errorf("cannot move folder %q: %w", item, err))
-				return
+				fail(item, err)
 			}
-			moved += n
 			continue
 		}
 
@@ -367,21 +401,16 @@ func (b *Browse) MoveObjects(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		if err := moveSingleObject(ctx, client, bucket, item, newKey, -1); err != nil {
-			utils.ResponseError(w, fmt.Errorf("cannot move %q: %w", item, err))
-			return
+			if isNotFound(err) {
+				err = errors.New("the file no longer exists")
+			}
+			fail(item, err)
+			continue
 		}
-		moved++
+		result.Moved++
 	}
 
-	utils.Audit(r, "INFO", fmt.Sprintf("User %s moved %d item(s) in bucket %q to %q", utils.AuditUser(r), moved, bucket, destinationLabel(dest)), map[string]interface{}{
-		"event":       "object_move",
-		"bucket":      bucket,
-		"items":       body.Items,
-		"destination": dest,
-		"moved":       moved,
-	})
-
-	utils.ResponseSuccess(w, map[string]int{"moved": moved})
+	return result
 }
 
 func destinationLabel(dest string) string {

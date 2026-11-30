@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  canMoveInto,
+  describeCount,
+  describeFailures,
+  parentPrefix,
   describeKeys,
   keyName,
   objectPath,
@@ -84,5 +88,50 @@ describe("describeKeys", () => {
     expect(describeKeys(["a.txt", "b.txt", "c/"])).toBe(
       "2 files and 1 folder and everything in it"
     );
+  });
+});
+
+describe("parentPrefix", () => {
+  it("returns the folder a file or folder is in", () => {
+    expect(parentPrefix("a/b/c.txt")).toBe("a/b/");
+    expect(parentPrefix("a/b/")).toBe("a/");
+    expect(parentPrefix("top.txt")).toBe("");
+    expect(parentPrefix("top/")).toBe("");
+  });
+});
+
+describe("canMoveInto", () => {
+  it("allows moving files into another folder", () => {
+    expect(canMoveInto("photos/", ["a.txt", "b.txt"])).toBe(true);
+    expect(canMoveInto("", ["docs/a.txt"])).toBe(true);
+  });
+  it("refuses a folder into itself or its subtree", () => {
+    expect(canMoveInto("docs/", ["docs/"])).toBe(false);
+    expect(canMoveInto("docs/inner/", ["a.txt", "docs/"])).toBe(false);
+  });
+  it("allows a folder into a sibling that shares its name prefix", () => {
+    expect(canMoveInto("docs-old/", ["docs/"])).toBe(true);
+  });
+  it("refuses when everything is already there", () => {
+    expect(canMoveInto("photos/", ["photos/a.txt"])).toBe(false);
+    expect(canMoveInto("photos/", ["photos/a.txt", "b.txt"])).toBe(true);
+  });
+  it("refuses nothing to move", () => {
+    expect(canMoveInto("photos/", [])).toBe(false);
+  });
+});
+
+describe("describeFailures", () => {
+  it("names up to two items and counts the rest", () => {
+    expect(describeFailures(["a/x.txt"])).toBe('"x.txt"');
+    expect(describeFailures(["x.txt", "y/"])).toBe('"x.txt" and "y"');
+    expect(describeFailures(["x", "y", "z", "w"])).toBe('"x", "y" and 2 more');
+  });
+});
+
+describe("describeCount", () => {
+  it("names a single item and counts several", () => {
+    expect(describeCount(["docs/a.txt"])).toBe('"a.txt"');
+    expect(describeCount(["a", "b", "c"])).toBe("3 items");
   });
 });

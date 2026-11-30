@@ -15,7 +15,13 @@ import { keyName, objectPath, splitExtension } from "./browse-utils";
 import FileTypeIcon from "./file-type-icon";
 import { ObjectContextMenu, ObjectRowMenu } from "./object-menu";
 import { nextSort } from "@/lib/sort";
-import { ObjectSortKey, ObjectViewProps, SORT_HINT, THUMBNAIL_EXTS } from "./object-views";
+import {
+  dndProps,
+  ObjectSortKey,
+  ObjectViewProps,
+  SORT_HINT,
+  THUMBNAIL_EXTS,
+} from "./object-views";
 
 /** The list layout: one table row per file or folder. */
 const ObjectTable = ({
@@ -32,6 +38,7 @@ const ObjectTable = ({
   menuTarget,
   sort,
   onSortChange,
+  dnd,
 }: ObjectViewProps) => {
   const onSort = (key: ObjectSortKey) => onSortChange(nextSort(sort, key));
 
@@ -81,10 +88,13 @@ const ObjectTable = ({
             target={menuTarget(row.key)}
           >
             <TableRow
+              {...dndProps(dnd, row)}
               data-state={isSelected ? "selected" : undefined}
               data-active={previewKey === row.key || undefined}
               className={cn(
                 "group data-[active]:bg-accent data-[active]:shadow-[inset_2px_0_0_hsl(var(--primary))]",
+                "data-[dragging]:opacity-50 data-[droppable]:shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.35)]",
+                "data-[drop-target]:bg-primary/10 data-[drop-target]:shadow-[inset_0_0_0_2px_hsl(var(--primary))]",
                 flashIndex >= 0 && "animate-row-flash"
               )}
               style={
@@ -154,6 +164,7 @@ const RowIcon = ({ name, url }: { name: string; url: string }) => {
         src={url + "?thumb=1"}
         alt=""
         loading="lazy"
+        draggable={false}
         className="mr-2 size-5 shrink-0 overflow-hidden object-cover"
       />
     );

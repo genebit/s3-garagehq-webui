@@ -169,6 +169,7 @@ const ObjectList = ({
     menuTarget,
     sort,
     onSortChange,
+    dnd: browse.dnd,
   };
 
   const firstItem = (page - 1) * PAGE_SIZE + 1;

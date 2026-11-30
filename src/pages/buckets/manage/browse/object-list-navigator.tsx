@@ -2,6 +2,7 @@ import Button from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight, Home, LucideIcon } from "lucide-react";
 import { Fragment } from "react/jsx-runtime";
+import { DropTargetProps, ObjectDnd } from "./use-object-dnd";
 
 type Props = {
   curPrefix: number;
@@ -9,6 +10,8 @@ type Props = {
   prefixHistory: string[];
   actions?: React.ReactNode;
   search?: React.ReactNode;
+  /** Lets entries be dragged onto a breadcrumb to move them there. */
+  dnd?: ObjectDnd;
 };
 
 const ObjectListNavigator = ({
@@ -17,7 +20,17 @@ const ObjectListNavigator = ({
   prefixHistory,
   actions,
   search,
+  dnd,
 }: Props) => {
+  const dropProps = (prefix: string) =>
+    dnd
+      ? {
+          ...dnd.targetProps(prefix),
+          canDrop: dnd.canDrop(prefix),
+          isDropTarget: dnd.dropTarget === prefix,
+        }
+      : {};
+
   const onGoBack = () => {
     if (curPrefix >= 0) setCurPrefix(curPrefix - 1);
   };
@@ -48,8 +61,10 @@ const ObjectListNavigator = ({
       <div className="order-3 mx-2 flex h-9 w-full min-w-[80%] flex-1 shrink-0 flex-row items-center gap-0.5 overflow-x-auto rounded-md border bg-muted/50 px-1.5 md:order-2 md:min-w-0">
         <HistoryItem
           icon={Home}
+          label="Bucket root"
           isActive={curPrefix === -1}
           onClick={() => setCurPrefix(-1)}
+          {...dropProps("")}
         />
 
         {prefixHistory.map((prefix, i) => (
@@ -65,6 +80,7 @@ const ObjectListNavigator = ({
                 .pop()}
               isActive={i === curPrefix}
               onClick={() => setCurPrefix(i)}
+              {...dropProps(prefix)}
             />
           </Fragment>
         ))}
@@ -81,15 +97,23 @@ const ObjectListNavigator = ({
 type HistoryItemProps = {
   icon?: LucideIcon;
   title?: string;
+  /** Accessible name when the item shows only an icon. */
+  label?: string;
   isActive: boolean;
   onClick: () => void;
-};
+  canDrop?: boolean;
+  isDropTarget?: boolean;
+} & Partial<DropTargetProps>;
 
 const HistoryItem = ({
   icon: Icon,
   title,
+  label,
   isActive,
   onClick,
+  canDrop,
+  isDropTarget,
+  ...dropProps
 }: HistoryItemProps) => {
   if (!title && !Icon) {
     return null;
@@ -99,11 +123,16 @@ const HistoryItem = ({
     <button
       type="button"
       onClick={onClick}
+      aria-label={label}
+      title={label}
+      {...dropProps}
       className={cn(
         "inline-flex h-7 max-w-[150px] shrink-0 items-center truncate rounded px-2 text-sm transition-colors hover:text-foreground",
         isActive
           ? "border bg-background font-medium text-foreground shadow-sm"
-          : "text-muted-foreground"
+          : "text-muted-foreground",
+        canDrop && "outline-dashed outline-1 outline-primary/60",
+        isDropTarget && "bg-primary/15 text-foreground outline-2 outline-primary"
       )}
     >
       {Icon ? <Icon size={15} /> : null}

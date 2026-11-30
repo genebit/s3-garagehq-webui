@@ -1,5 +1,6 @@
 import { SortState } from "@/lib/sort";
 import { MenuTarget } from "./use-object-menu-items";
+import { ObjectDnd } from "./use-object-dnd";
 
 export type ObjectSortKey = "name" | "size" | "modified";
 
@@ -30,7 +31,18 @@ export type ObjectViewProps = {
   menuTarget: (key: string) => MenuTarget;
   sort: SortState<ObjectSortKey>;
   onSortChange: (sort: SortState<ObjectSortKey>) => void;
+  dnd: ObjectDnd;
 };
+
+/** Drag-and-drop props and state attributes for one entry: every entry can
+ * be dragged, folders also accept drops. */
+export const dndProps = (dnd: ObjectDnd, row: ObjectRow) => ({
+  ...dnd.sourceProps(row.key),
+  ...(row.isDir ? dnd.targetProps(row.key) : {}),
+  "data-dragging": dnd.dragging?.includes(row.key) || undefined,
+  "data-droppable": (row.isDir && dnd.canDrop(row.key)) || undefined,
+  "data-drop-target": dnd.dropTarget === row.key || undefined,
+});
 
 export const SORT_HINT = "Sorts the items on this page";
 

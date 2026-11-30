@@ -27,6 +27,9 @@ import RenameDialog from "./rename-dialog";
 import SearchBox from "./search-box";
 import ShareDialog from "./share-dialog";
 import { useDeleteKeys } from "./use-delete-keys";
+import { useMoveKeys } from "./use-move-keys";
+import { useObjectDnd } from "./use-object-dnd";
+import { describeCount } from "./browse-utils";
 
 const getInitialPrefixes = (searchParams: URLSearchParams) => {
   const prefix = searchParams.get("prefix");
@@ -92,6 +95,14 @@ const BrowseTab = () => {
     setSelected((s) => s.filter((k) => !isCovered(k, keys)));
     setPreviewKey((k) => (k && isCovered(k, keys) ? null : k));
   });
+
+  // Moved entries leave this folder: drop them from the selection and pane.
+  const onMoved = (keys: string[]) => {
+    setSelected((s) => s.filter((k) => !isCovered(k, keys)));
+    setPreviewKey((k) => (k && isCovered(k, keys) ? null : k));
+  };
+  const mover = useMoveKeys(onMoved);
+  const dnd = useObjectDnd(selected, mover.run);
 
   const onRenamed = (oldKey: string, newKey: string) => {
     setSelected((s) => s.filter((k) => !isCovered(k, [oldKey])));
@@ -182,6 +193,7 @@ const BrowseTab = () => {
     openMove: setMoveKeys,
     deleteKeys: deleteKeys.run,
     isDeleting: deleteKeys.isPending,
+    dnd,
   };
 
   return (
@@ -201,6 +213,7 @@ const BrowseTab = () => {
               curPrefix={curPrefix}
               setCurPrefix={setCurPrefix}
               prefixHistory={prefixHistory}
+              dnd={dnd}
               search={<SearchBox value={searchInput} onChange={onSearchChange} />}
               actions={
                 <>
@@ -232,6 +245,15 @@ const BrowseTab = () => {
               onSortChange={setSort}
             />
           </Card>
+
+          {dnd.dragging ? (
+            <div
+              role="status"
+              className="pointer-events-none absolute bottom-14 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground shadow-lg animate-in fade-in slide-in-from-bottom-2"
+            >
+              Moving {describeCount(dnd.dragging)} · drop onto a folder
+            </div>
+          ) : null}
 
           <div
             className={cn(
@@ -276,7 +298,7 @@ const BrowseTab = () => {
         onOpenChange={(open) => !open && setMoveKeys(null)}
         items={moveKeys || []}
         currentPrefix={prefix}
-        onMoved={() => setSelected([])}
+        onMoved={onMoved}
       />
     </BrowseContext.Provider>
   );
