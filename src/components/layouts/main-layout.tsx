@@ -35,14 +35,15 @@ const MainLayout = () => {
     return <Navigate to="/auth/login" />;
   }
 
-  // Developers may only reach their dashboard, the buckets area, and their
-  // keys; send them to the dashboard from anywhere else.
+  // Developers may only reach their dashboard, the buckets area, their keys
+  // and the recycle bin; send them to the dashboard from anywhere else.
   if (auth.isDeveloper) {
     const allowed =
       pathname === "/" ||
       pathname === "/buckets" ||
       pathname.startsWith("/buckets/") ||
-      pathname === "/keys";
+      pathname === "/keys" ||
+      pathname === "/recycle-bin";
     if (!allowed) {
       return <Navigate to="/" replace />;
     }

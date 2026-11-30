@@ -27,6 +27,19 @@ const scratchTest = test.extend<{ scratch: string }>({
   },
 });
 
+/** A developer account assigned to the e2e bucket, removed after the test. */
+const developerTest = test.extend<{ developer: { username: string; password: string } }>({
+  developer: async ({ api, bucketId }, provide) => {
+    const username = `dev-${Math.random().toString(36).slice(2, 8)}`;
+    const password = 'developer-pw';
+    const res = await api.post('/users', { username, password, role: 'developer', buckets: [bucketId] });
+    expect(res.status).toBe(200);
+    const { id } = await res.json<{ id: string }>();
+    await provide({ username, password });
+    await api.del(`/users/${id}`);
+  },
+});
+
 describe('recycle bin', { session: 'owner' }, () => {
   test('moves a deleted file to the recycle bin', async ({ app, screen, bucketId, folder }) => {
     await folder.put('a.txt');
@@ -156,5 +169,21 @@ describe('recycle bin', { session: 'owner' }, () => {
     await expect(screen.getByRole('row', 'scratch.txt').filter({ hasText: scratch })).toHaveCount(0);
     const bin = await (await api.get('/trash')).json<Bin>();
     expect(bin.items.filter((i) => i.bucket === scratch)).toEqual([]);
+  });
+
+  developerTest('lets a developer open the recycle bin of their buckets', async ({ app, screen, browser, api, folder, developer }) => {
+    await folder.put('a.txt');
+    await api.del(`/browse/${BUCKET}/${encodeKey(folder.prefix + 'a.txt')}`);
+    await app.clearState();
+    await app.open('/auth/login');
+    await screen.getByPlaceholder('Enter your username').fill(developer.username);
+    await screen.getByPlaceholder('••••••••').fill(developer.password);
+    await screen.getByRole('button', 'Sign In').tap();
+    await expect(browser).toHaveURL('/');
+
+    await screen.getByRole('link', 'Recycle Bin').tap();
+
+    await expect(browser).toHaveURL('/recycle-bin');
+    await expect(screen.getByRole('row', 'a.txt').filter({ hasText: folder.prefix })).toBeVisible();
   });
 });
