@@ -16,7 +16,8 @@ export default {
   credentials: {
     owner: {
       username: 'owner',
-      password: process.env.E2E_OWNER_PASSWORD ?? 'e2e-password',
+      // A throwaway test account; E2E_USER_OWNER_PASSWORD overrides it.
+      password: 'e2e-password',
     },
   },
 } satisfies E2EConfig;
