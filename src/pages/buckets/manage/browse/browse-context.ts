@@ -10,6 +10,9 @@ export type BrowseContextValue = {
   openMove: (keys: string[]) => void;
   deleteKeys: (keys: string[]) => Promise<boolean>;
   isDeleting: boolean;
+  /** Downloads keys (folders recursively) as one ZIP. */
+  downloadArchive: (keys: string[]) => Promise<void>;
+  isArchiving: boolean;
   /** Dragging entries onto folders to move them. */
   dnd: ObjectDnd;
 };

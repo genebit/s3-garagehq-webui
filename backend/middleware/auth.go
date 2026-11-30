@@ -55,8 +55,9 @@ func authorizeDeveloper(user schema.User, r *http.Request) error {
 	case method == http.MethodGet && path == "/buckets":
 		return nil
 
-	// Object browser (list/get/put/delete) on assigned buckets only.
-	case strings.HasPrefix(path, "/browse/"):
+	// Object browser (list/get/put/delete) and ZIP downloads on assigned
+	// buckets only.
+	case strings.HasPrefix(path, "/browse/"), strings.HasPrefix(path, "/archive/"):
 		bucket := bucketFromBrowsePath(path)
 		if bucket != "" && developerCanAccessBucket(user, bucket) {
 			return nil
@@ -83,8 +84,9 @@ func authorizeDeveloper(user schema.User, r *http.Request) error {
 }
 
 func bucketFromBrowsePath(path string) string {
-	// path looks like "/browse/{bucket}" or "/browse/{bucket}/{key...}"
-	rest := strings.TrimPrefix(path, "/browse/")
+	// path looks like "/browse/{bucket}", "/browse/{bucket}/{key...}" or
+	// "/archive/{bucket}/{token}"
+	_, rest, _ := strings.Cut(strings.TrimPrefix(path, "/"), "/")
 	if rest == "" {
 		return ""
 	}

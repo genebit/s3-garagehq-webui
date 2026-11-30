@@ -28,6 +28,7 @@ import SearchBox from "./search-box";
 import ShareDialog from "./share-dialog";
 import { useDeleteKeys } from "./use-delete-keys";
 import { useMoveKeys } from "./use-move-keys";
+import { useDownloadArchive } from "./use-download-archive";
 import { useObjectDnd } from "./use-object-dnd";
 import { describeCount } from "./browse-utils";
 
@@ -103,6 +104,7 @@ const BrowseTab = () => {
   };
   const mover = useMoveKeys(onMoved);
   const dnd = useObjectDnd(selected, mover.run);
+  const archive = useDownloadArchive(prefix);
 
   const onRenamed = (oldKey: string, newKey: string) => {
     setSelected((s) => s.filter((k) => !isCovered(k, [oldKey])));
@@ -193,6 +195,8 @@ const BrowseTab = () => {
     openMove: setMoveKeys,
     deleteKeys: deleteKeys.run,
     isDeleting: deleteKeys.isPending,
+    downloadArchive: archive.run,
+    isArchiving: archive.isPending,
     dnd,
   };
 

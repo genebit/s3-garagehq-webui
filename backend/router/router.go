@@ -45,6 +45,10 @@ func HandleApiRouter() *http.ServeMux {
 	router.HandleFunc("DELETE /browse/{bucket}/{key...}", browse.DeleteObject)
 	router.HandleFunc("PATCH /browse/{bucket}/{key...}", browse.RenameObject)
 
+	archive := &Archive{}
+	router.HandleFunc("POST /archive/{bucket}", archive.Prepare)
+	router.HandleFunc("GET /archive/{bucket}/{token}", archive.Download)
+
 	// Proxy request to garage api endpoint
 	router.HandleFunc("/", ProxyHandler)
 

@@ -1,5 +1,6 @@
 import {
   Download,
+  FileArchive,
   ExternalLink,
   Eye,
   FolderInput,
@@ -47,6 +48,12 @@ export const useObjectMenuItems = (target: MenuTarget): MenuItemSpec[] => {
         onSelect: () => shareDialog.open({ keys: files }),
       },
       {
+        id: "zip",
+        label: "Download as ZIP",
+        icon: FileArchive,
+        onSelect: () => browse.downloadArchive(keys),
+      },
+      {
         id: "move",
         label: `Move ${keys.length} items`,
         icon: FolderInput,
@@ -89,6 +96,12 @@ export const useObjectMenuItems = (target: MenuTarget): MenuItemSpec[] => {
   if (key.endsWith("/")) {
     return [
       { id: "open", label: "Open", icon: FolderOpen, onSelect: () => browse.openFolder(key) },
+      {
+        id: "zip",
+        label: "Download as ZIP",
+        icon: FileArchive,
+        onSelect: () => browse.downloadArchive([key]),
+      },
       rename,
       move,
       remove,

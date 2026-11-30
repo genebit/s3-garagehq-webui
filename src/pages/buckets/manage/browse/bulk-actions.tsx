@@ -1,5 +1,5 @@
 import Button from "@/components/ui/button";
-import { FolderInput, Share2, Trash, X } from "lucide-react";
+import { FileArchive, FolderInput, Share2, Trash, X } from "lucide-react";
 import { useBrowseContext } from "./browse-context";
 import { shareDialog } from "./share-dialog";
 
@@ -27,6 +27,17 @@ const BulkActions = ({ selected, onClear }: Props) => {
         className="h-7 w-7"
       />
       <p className="flex-1 text-sm font-medium">{selected.length} selected</p>
+
+      <Button
+        variant="outline"
+        size="sm"
+        icon={FileArchive}
+        loading={browse.isArchiving}
+        title="Download the selected files and folders as one ZIP"
+        onClick={() => browse.downloadArchive(selected)}
+      >
+        Download ZIP
+      </Button>
 
       <Button
         variant="outline"

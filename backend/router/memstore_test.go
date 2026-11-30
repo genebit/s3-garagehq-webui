@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net/url"
 	"sort"
 	"strconv"
@@ -28,9 +29,10 @@ type memS3 struct {
 
 	lists, copies, partCopies, aborted int
 
-	maxCopySize   int64 // CopyObject fails above this size when > 0 (S3's 5 GiB cap)
-	failPartCopy  int32 // UploadPartCopy fails for this part number when > 0
-	ignoreDeletes bool  // DeleteObjects reports success without deleting
+	maxCopySize   int64  // CopyObject fails above this size when > 0 (S3's 5 GiB cap)
+	failPartCopy  int32  // UploadPartCopy fails for this part number when > 0
+	ignoreDeletes bool   // DeleteObjects reports success without deleting
+	failGet       string // GetObject fails for this key
 }
 
 var _ s3API = (*memS3)(nil)
@@ -122,6 +124,23 @@ func (m *memS3) HeadObject(_ context.Context, in *s3.HeadObjectInput, _ ...func(
 	return &s3.HeadObjectOutput{
 		ContentLength: aws.Int64(int64(len(data))),
 		ContentType:   aws.String(m.types[aws.ToString(in.Key)]),
+	}, nil
+}
+
+func (m *memS3) GetObject(_ context.Context, in *s3.GetObjectInput, _ ...func(*s3.Options)) (*s3.GetObjectOutput, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.failGet == aws.ToString(in.Key) {
+		return nil, errors.New("simulated read failure")
+	}
+	data, ok := m.objects[aws.ToString(in.Key)]
+	if !ok {
+		return nil, &types.NoSuchKey{}
+	}
+	return &s3.GetObjectOutput{
+		Body:          io.NopCloser(bytes.NewReader(data)),
+		ContentLength: aws.Int64(int64(len(data))),
+		LastModified:  aws.Time(time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)),
 	}, nil
 }
 
