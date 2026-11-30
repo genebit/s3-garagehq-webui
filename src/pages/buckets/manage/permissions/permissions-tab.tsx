@@ -72,8 +72,8 @@ const PermissionsTab = () => {
         <AllowKeyDialog currentKeys={keys?.map((key) => key.accessKeyId)} />
       </CardHeader>
 
-      <CardContent>
-        <div className="overflow-x-auto">
+      <CardContent className="overflow-x-auto p-0">
+        <div>
           <Table>
             <TableHeader>
               <TableRow>

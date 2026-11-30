@@ -26,7 +26,7 @@ const Checkbox = forwardRef<
       ref={ref}
       id={boxId}
       className={cn(
-        "peer grid h-4 w-4 shrink-0 place-content-center rounded-sm border border-primary shadow focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground",
+        "peer grid h-4 w-4 shrink-0 place-content-center rounded-[5px] border border-control-line bg-control transition-colors duration-100 hover:border-fg-faint focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--ui-focus)] disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-[var(--ui-accent-border)] data-[state=checked]:bg-[linear-gradient(180deg,var(--ui-accent-top),var(--ui-accent-bottom))] data-[state=checked]:text-[var(--ui-accent-fg)] data-[state=indeterminate]:border-[var(--ui-accent-border)] data-[state=indeterminate]:bg-[linear-gradient(180deg,var(--ui-accent-top),var(--ui-accent-bottom))] data-[state=indeterminate]:text-[var(--ui-accent-fg)]",
         !label && className,
         inputClassName
       )}
@@ -51,7 +51,7 @@ const Checkbox = forwardRef<
       {box}
       <label
         htmlFor={boxId}
-        className="cursor-pointer text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+        className="cursor-pointer text-13 font-medium leading-none text-fg-dim peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
       >
         {label}
       </label>

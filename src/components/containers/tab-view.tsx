@@ -35,7 +35,7 @@ const TabView = ({
     <>
       <div
         className={cn(
-          "inline-flex h-10 items-center justify-center gap-1 overflow-x-auto rounded-lg bg-muted p-1 text-muted-foreground",
+          "inline-flex h-9 max-w-full items-center gap-0.5 overflow-x-auto rounded-lg border border-chrome bg-panel p-0.5 text-fg-faint",
           className
         )}
       >
@@ -50,13 +50,13 @@ const TabView = ({
               });
             }}
             className={cn(
-              "inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-all",
+              "inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-13 font-medium transition-colors",
               curTab === tab.name
-                ? "bg-background text-foreground shadow-sm"
-                : "hover:text-foreground"
+                ? "bg-black/[0.06] text-fg dark:bg-white/[0.08]"
+                : "hover:text-fg"
             )}
           >
-            {Icon ? <Icon size={16} /> : null}
+            {Icon ? <Icon size={14} strokeWidth={1.75} /> : null}
             <span>{tab.title || tab.name}</span>
           </button>
         ))}

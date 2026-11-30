@@ -14,7 +14,7 @@ const ThemeToggle = () => {
       aria-label="Toggle theme"
       onClick={() => appStore.toggleMode()}
     >
-      {isDark ? <Sun size={18} /> : <Moon size={18} />}
+      {isDark ? <Sun size={16} strokeWidth={1.75} /> : <Moon size={16} strokeWidth={1.75} />}
     </Button>
   );
 };

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
 import { PanelRightClose, PanelRightOpen, UploadCloud } from "lucide-react";
 import { toast } from "sonner";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import Button from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { readDataTransferItems } from "@/lib/file-drop";
@@ -212,7 +212,8 @@ const BrowseTab = () => {
           onDragLeave={onDragLeave}
           onDrop={onDrop}
         >
-          <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <Card className="min-h-0 flex-1">
+            <CardContent className="flex min-h-0 flex-1 flex-col overflow-hidden p-0">
             <ObjectListNavigator
               curPrefix={curPrefix}
               setCurPrefix={setCurPrefix}
@@ -248,6 +249,7 @@ const BrowseTab = () => {
               sort={sort}
               onSortChange={setSort}
             />
+            </CardContent>
           </Card>
 
           {dnd.dragging ? (

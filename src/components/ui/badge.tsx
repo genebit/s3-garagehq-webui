@@ -2,35 +2,39 @@ import { cn } from "@/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 import { HTMLAttributes } from "react";
 
-const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium transition-colors",
-  {
-    variants: {
-      variant: {
-        default: "border-transparent bg-primary text-primary-foreground",
-        secondary: "border-transparent bg-secondary text-secondary-foreground",
-        outline: "text-foreground",
-        destructive:
-          "border-transparent bg-destructive text-destructive-foreground",
-        // Semantic status colors, kept for health/state indicators.
-        success:
-          "border-transparent bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-        warning:
-          "border-transparent bg-amber-500/15 text-amber-600 dark:text-amber-400",
-        error: "border-transparent bg-red-500/15 text-red-600 dark:text-red-400",
-      },
+// Labels (roles, tags) are small pills. Statuses follow Coolify's design
+// language: a bare 6px dot in the status color and plain text, no fill.
+const badgeVariants = cva("inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap", {
+  variants: {
+    variant: {
+      default:
+        "h-5 rounded-full border border-[var(--ui-accent-border)] bg-[linear-gradient(180deg,var(--ui-accent-top),var(--ui-accent-bottom))] px-2 text-xs font-medium text-[var(--ui-accent-fg)]",
+      secondary:
+        "h-5 rounded-full border border-control-line bg-control px-2 text-xs font-medium text-fg-dim",
+      outline:
+        "h-5 rounded-full border border-control-line px-2 text-xs font-medium text-fg-dim",
+      destructive:
+        "h-5 rounded-full border border-error/30 bg-error/10 px-2 text-xs font-medium text-error",
+      success: "h-6 text-13 text-fg-dim dark:text-fg [&>.status-dot]:text-success",
+      warning: "h-6 text-13 text-fg-dim dark:text-fg [&>.status-dot]:text-warning",
+      error: "h-6 text-13 text-fg-dim dark:text-fg [&>.status-dot]:text-error",
     },
-    defaultVariants: {
-      variant: "secondary",
-    },
-  }
-);
+  },
+  defaultVariants: {
+    variant: "secondary",
+  },
+});
 
 type BadgeProps = HTMLAttributes<HTMLDivElement> &
   VariantProps<typeof badgeVariants>;
 
-const Badge = ({ className, variant, ...props }: BadgeProps) => (
-  <div className={cn(badgeVariants({ variant }), className)} {...props} />
+const STATUS = ["success", "warning", "error"];
+
+const Badge = ({ className, variant, children, ...props }: BadgeProps) => (
+  <div className={cn(badgeVariants({ variant }), className)} {...props}>
+    {variant && STATUS.includes(variant) ? <span className="status-dot" aria-hidden /> : null}
+    {children}
+  </div>
 );
 
 export { Badge, badgeVariants };

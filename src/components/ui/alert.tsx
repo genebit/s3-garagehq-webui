@@ -3,13 +3,13 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { forwardRef, HTMLAttributes } from "react";
 
 const alertVariants = cva(
-  "relative w-full rounded-lg border px-4 py-3 text-sm [&>svg~*]:pl-7 [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-3.5 [&>svg]:size-4 [&>svg]:text-foreground",
+  "relative w-full rounded-lg border border-well-line bg-well px-4 py-3 text-13 text-fg-dim [&>svg~*]:pl-7 [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-3.5 [&>svg]:size-4 [&>svg]:text-fg-faint",
   {
     variants: {
       variant: {
-        default: "bg-card text-card-foreground",
+        default: "",
         destructive:
-          "border-destructive/50 text-destructive [&>svg]:text-destructive",
+          "border-error/40 text-error [&>svg]:text-error",
       },
     },
     defaultVariants: {
@@ -36,7 +36,7 @@ const AlertTitle = forwardRef<
 >(({ className, ...props }, ref) => (
   <h5
     ref={ref}
-    className={cn("mb-1 font-medium leading-none tracking-tight", className)}
+    className={cn("mb-1 font-medium leading-none text-fg", className)}
     {...props}
   />
 ));
@@ -47,7 +47,7 @@ const AlertDescription = forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("text-sm [&_p]:leading-relaxed", className)}
+    className={cn("text-13 [&_p]:leading-relaxed", className)}
     {...props}
   />
 ));

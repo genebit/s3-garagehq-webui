@@ -9,6 +9,19 @@ update, so write them for the people using it.
 
 ## [Unreleased]
 
+### Changed
+
+- A new monochrome look, modelled on Coolify's design language: a dotted
+  canvas with floating top bar and sidebar panels, grouped navigation with
+  raised icon tiles, layered cards, compact 13px controls and tactile buttons,
+  in light and dark mode.
+- A bucket's Overview, Permissions and Browse sections move into the sidebar.
+- The sidebar can collapse to icons; the account menu, theme and "What's new"
+  sit at its foot.
+- The list and grid switch shows the view you can change to.
+- Statuses (cluster health, node state, log levels) are a colored dot and plain
+  text.
+
 ## [1.2.0] - 2026-11-30
 
 ### Added

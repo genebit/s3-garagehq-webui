@@ -1,12 +1,22 @@
 import clsx from "clsx";
 import { toast } from "sonner";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
 import dayjsRelativeTime from "dayjs/plugin/relativeTime";
 import dayjs from "dayjs";
 import { BASE_PATH } from "./consts";
 
 dayjs.extend(dayjsRelativeTime);
 export { dayjs };
+
+// Teach tailwind-merge the theme's custom font sizes; otherwise it reads
+// `text-13` as a color and drops it next to a real color like `text-fg-dim`.
+const twMerge = extendTailwindMerge({
+  extend: {
+    classGroups: {
+      "font-size": [{ text: ["2xs", "13"] }],
+    },
+  },
+});
 
 export const cn = (...args: any[]) => {
   return twMerge(clsx(...args));

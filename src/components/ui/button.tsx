@@ -4,27 +4,41 @@ import { Loader2, LucideIcon } from "lucide-react";
 import { ButtonHTMLAttributes, forwardRef } from "react";
 import { Link } from "react-router-dom";
 
+// Tactile buttons (Coolify's design language): a 2px bottom depth edge, a
+// 1px lift on hover, pressed into the edge on click. Ghost and link buttons
+// stay flat.
+const raised =
+  "shadow-[0_2px_0_var(--ui-depth)] hover:-translate-y-px hover:shadow-[0_3px_0_var(--ui-depth)] active:translate-y-0.5 active:shadow-none disabled:translate-y-0 disabled:shadow-none";
+
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0",
+  "inline-flex select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-transparent text-13 font-medium transition-[color,background-color,border-color,box-shadow,transform] duration-100 ease-ui-out focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--ui-focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default:
-          "bg-primary text-primary-foreground shadow hover:bg-primary/90",
-        secondary:
-          "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
-        destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
-        outline:
-          "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+        default: cn(
+          raised,
+          "border-[var(--ui-accent-border)] bg-[linear-gradient(180deg,var(--ui-accent-top),var(--ui-accent-bottom))] text-[var(--ui-accent-fg)] [--ui-depth:var(--ui-accent-edge)]"
+        ),
+        secondary: cn(
+          raised,
+          "border-black/[0.09] bg-white text-fg dark:border-white/[0.08] dark:bg-white/[0.06]"
+        ),
+        outline: cn(
+          raised,
+          "border-black/[0.09] bg-white text-fg dark:border-white/[0.08] dark:bg-white/[0.06]"
+        ),
+        destructive: cn(
+          raised,
+          "border-black/[0.09] bg-white text-error focus-visible:ring-error dark:border-white/[0.08] dark:bg-white/[0.06]"
+        ),
+        ghost: "text-fg-dim hover:bg-black/[0.05] hover:text-fg dark:hover:bg-white/[0.06]",
+        link: "text-fg underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-10 rounded-md px-8",
-        icon: "h-9 w-9",
+        default: "h-8 px-2.5",
+        sm: "h-7 px-2 text-xs",
+        lg: "h-9 px-4 text-sm",
+        icon: "h-8 w-8",
       },
     },
     defaultVariants: {
@@ -81,9 +95,9 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const content = (
       <>
         {loading ? (
-          <Loader2 size={16} className="animate-spin" />
+          <Loader2 size={15} className="animate-spin" />
         ) : Icon ? (
-          <Icon size={16} />
+          <Icon size={15} strokeWidth={1.75} />
         ) : null}
         {children}
       </>

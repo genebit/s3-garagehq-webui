@@ -51,23 +51,29 @@ const HomePage = () => {
       {/* Primary KPIs */}
       <section
         className={cn(
-          "grid grid-cols-1 gap-4 sm:grid-cols-2",
+          "grid grid-cols-1 gap-3 sm:grid-cols-2",
           isManager ? "lg:grid-cols-3 xl:grid-cols-5" : "lg:grid-cols-3"
         )}
       >
         {isManager ? (
-          <StatsCard
-            title="Cluster status"
-            icon={Leaf}
-            value={ucfirst(health?.status)}
-            valueClassName={cn(
-              health?.status === "healthy"
-                ? "text-emerald-500"
-                : health?.status === "degraded"
-                  ? "text-amber-500"
-                  : "text-red-500"
-            )}
-          />
+          <StatsCard title="Cluster status" icon={Leaf}>
+            <p className="flex items-center gap-2 truncate text-xl font-semibold tracking-tight text-fg">
+              {health ? (
+                <span
+                  aria-hidden
+                  className={cn(
+                    "status-dot h-2 w-2",
+                    health.status === "healthy"
+                      ? "text-success"
+                      : health.status === "degraded"
+                        ? "text-warning"
+                        : "text-error"
+                  )}
+                />
+              ) : null}
+              {health ? ucfirst(health.status) : "..."}
+            </p>
+          </StatsCard>
         ) : null}
         <StatsCard
           title="Total usage"
@@ -92,7 +98,7 @@ const HomePage = () => {
       {/* Charts */}
       <section
         className={cn(
-          "mt-4 grid grid-cols-1 gap-4 md:mt-6",
+          "mt-6 grid grid-cols-1 gap-6",
           isManager && "lg:grid-cols-2"
         )}
       >
@@ -103,7 +109,7 @@ const HomePage = () => {
       {/* Tables */}
       <section
         className={cn(
-          "mt-4 grid grid-cols-1 gap-4 md:mt-6",
+          "mt-6 grid grid-cols-1 gap-6",
           isManager && "lg:grid-cols-2"
         )}
       >
@@ -114,8 +120,8 @@ const HomePage = () => {
       {/* Cluster details — owner/admin only; developers can't reach the
           cluster health endpoint. */}
       {isManager ? (
-        <section className="mt-4 md:mt-6">
-          <h2 className="mb-3 text-sm font-medium text-muted-foreground">
+        <section className="mt-6">
+          <h2 className="mb-2.5 px-1 text-13 font-semibold text-fg-dim">
             Cluster details
           </h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">

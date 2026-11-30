@@ -1,51 +1,162 @@
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Design tokens. The look follows Coolify's design language (compact 13-14px
+ * UI, layered surfaces, a soft outer card around an inset well, tactile
+ * buttons with a 2px depth edge), in monochrome: the accent is the foreground
+ * itself (near-white in dark mode, near-black in light mode). Red, green and
+ * yellow are only used for real statuses.
+ *
+ * The shadcn tokens (HSL triplets, used as hsl(var(--x)) by Tailwind) are all
+ * pure neutral gray. The --ui-* tokens are full colors for the surface ladder
+ * and are exposed to Tailwind under their own names (bg-canvas, bg-well…).
+ */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 0 0% 98%;
+    --foreground: 0 0% 9%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 0 0% 9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --popover-foreground: 0 0% 9%;
+    --primary: 0 0% 9%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 0 0% 94%;
+    --secondary-foreground: 0 0% 9%;
+    --muted: 0 0% 95%;
+    --muted-foreground: 0 0% 40%;
+    --accent: 0 0% 92%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 0 72% 46%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 89%;
+    --input: 0 0% 89%;
+    --ring: 0 0% 9%;
     --radius: 0.5rem;
+
+    /* Surfaces */
+    --ui-canvas: oklch(98.5% 0 0);
+    --ui-panel: #ffffff;
+    --ui-sidebar: #ffffff;
+    --ui-card-outer: rgb(0 0 0 / 0.75%);
+    --ui-card-border: rgb(0 0 0 / 9%);
+    --ui-well: #ffffff;
+    --ui-well-border: rgb(0 0 0 / 8%);
+    --ui-well-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+    --ui-control: oklch(96% 0 0);
+    --ui-control-border: oklch(14.5% 0 0 / 0.1);
+    --ui-menu: #ffffff;
+    --ui-menu-border: oklch(14.5% 0 0 / 0.1);
+    --ui-row-hover: rgb(0 0 0 / 2.5%);
+    --ui-divider: oklch(92.2% 0 0);
+    --ui-chrome-border: oklch(0% 0 0 / 0.09);
+    --ui-dot: rgb(0 0 0 / 0.13);
+    --ui-log: oklch(97% 0 0);
+
+    /* Text */
+    --ui-fg: oklch(14.5% 0 0);
+    --ui-fg-dim: oklch(40% 0 0);
+    --ui-fg-faint: oklch(50% 0 0);
+
+    /* Monochrome accent: primary buttons and the current navigation tile. */
+    --ui-accent-top: #2b2b2b;
+    --ui-accent-bottom: #0f0f0f;
+    --ui-accent-border: #0a0a0a;
+    --ui-accent-edge: #000000;
+    --ui-accent-fg: #ffffff;
+    --ui-focus: oklch(14.5% 0 0 / 0.55);
+
+    /* Status */
+    --ui-success: oklch(55% 0.15 149.58);
+    --ui-warning: oklch(70% 0.15 75);
+    --ui-error: oklch(55% 0.2 27.33);
+
+    /* Tiles (navigation icons, empty states) */
+    --ui-tile: #fafafa;
+    --ui-tile-border: rgb(0 0 0 / 9%);
+    --ui-tile-fg: oklch(35% 0 0);
+
+    /* Depth */
+    --ui-depth: rgb(0 0 0 / 0.16);
+    --ui-card-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+    --ui-menu-shadow: 0 4px 12px rgb(0 0 0 / 0.12), 0 2px 4px rgb(0 0 0 / 0.08);
+    --ui-modal-shadow: 0 24px 64px rgb(0 0 0 / 0.25), 0 4px 16px rgb(0 0 0 / 0.12);
+
+    /* Motion */
+    --ui-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+    color-scheme: light;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 47% 8%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
+    --background: 0 0% 3.9%;
+    --foreground: 0 0% 96%;
+    --card: 0 0% 7.1%;
+    --card-foreground: 0 0% 96%;
+    --popover: 0 0% 13.3%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 0 0% 96%;
+    --primary-foreground: 0 0% 4%;
+    --secondary: 0 0% 14%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 62%;
+    --accent: 0 0% 16%;
+    --accent-foreground: 0 0% 96%;
+    --destructive: 0 70% 58%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 14%;
+    --input: 0 0% 16%;
+    --ring: 0 0% 80%;
+
+    --ui-canvas: #0a0a0a;
+    --ui-panel: #121212;
+    --ui-sidebar: #0e0e0e;
+    --ui-card-outer: color-mix(in srgb, #121212 66%, black);
+    --ui-card-border: rgb(255 255 255 / 8%);
+    --ui-well: #121212;
+    --ui-well-border: rgb(255 255 255 / 7%);
+    --ui-well-shadow: none;
+    --ui-control: rgb(255 255 255 / 3%);
+    --ui-control-border: rgb(255 255 255 / 8%);
+    --ui-menu: oklch(25.2% 0 0);
+    --ui-menu-border: oklch(36% 0 0);
+    --ui-row-hover: rgb(255 255 255 / 2.5%);
+    --ui-divider: rgb(255 255 255 / 7%);
+    --ui-chrome-border: oklch(100% 0 0 / 0.08);
+    --ui-dot: rgb(255 255 255 / 0.09);
+    --ui-log: oklch(15.91% 0 0);
+
+    --ui-fg: oklch(96.12% 0 0);
+    --ui-fg-dim: oklch(76.99% 0 0);
+    --ui-fg-faint: oklch(65% 0 0);
+
+    --ui-accent-top: #fafafa;
+    --ui-accent-bottom: #d9d9d9;
+    --ui-accent-border: #e8e8e8;
+    --ui-accent-edge: #8a8a8a;
+    --ui-accent-fg: #0a0a0a;
+    --ui-focus: oklch(96% 0 0 / 0.6);
+
+    --ui-success: oklch(72.27% 0.192 149.58);
+    --ui-warning: oklch(88.13% 0.1507 91.7);
+    --ui-error: oklch(66% 0.2 27.33);
+
+    --ui-tile: rgb(255 255 255 / 0.03);
+    --ui-tile-border: rgb(255 255 255 / 0.07);
+    --ui-tile-fg: oklch(72% 0 0);
+
+    --ui-depth: rgb(255 255 255 / 0.08);
+    --ui-card-shadow: none;
+    --ui-menu-shadow: 0 8px 24px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.35);
+    --ui-modal-shadow: 0 24px 64px rgb(0 0 0 / 0.55), 0 4px 16px rgb(0 0 0 / 0.4);
+
+    color-scheme: dark;
   }
 }
 
@@ -56,13 +167,13 @@
 
   html,
   body {
-    @apply bg-background text-foreground overflow-hidden;
+    @apply overflow-hidden bg-canvas font-sans text-fg antialiased;
+    font-feature-settings: "ss01", "cv11";
   }
 
   /* Browsers force a hardcoded (usually light yellow) autofill background
-     that ignores normal background-color — override it via the inset
-     box-shadow trick, tied to our theme tokens so it stays dark and matches
-     the input's own surface in both light and dark mode. */
+     that ignores normal background-color: override it via the inset
+     box-shadow trick, tied to the control surface so it matches inputs. */
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus,
@@ -70,17 +181,96 @@
   textarea:-webkit-autofill,
   textarea:-webkit-autofill:hover,
   textarea:-webkit-autofill:focus {
-    -webkit-text-fill-color: hsl(var(--foreground));
-    -webkit-box-shadow: 0 0 0px 1000px hsl(var(--input) / 0.5) inset;
-    box-shadow: 0 0 0px 1000px hsl(var(--input) / 0.5) inset;
-    caret-color: hsl(var(--foreground));
+    -webkit-text-fill-color: var(--ui-fg);
+    -webkit-box-shadow: 0 0 0px 1000px var(--ui-panel) inset;
+    box-shadow: 0 0 0px 1000px var(--ui-panel) inset;
+    caret-color: var(--ui-fg);
     transition: background-color 9999s ease-in-out 0s;
+  }
+
+  /* Quiet scrollbars that follow the theme. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.35) transparent;
+  }
+}
+
+@layer components {
+  /* The dotted backdrop behind the floating panels, fixed so it stays still
+     while the content scrolls. */
+  .dot-canvas {
+    background-color: var(--ui-canvas);
+    background-image: radial-gradient(circle, var(--ui-dot) 1px, transparent 1.3px);
+    background-size: 20px 20px;
+    background-attachment: fixed;
+  }
+
+  /* A floating chrome panel (top bar groups, sidebar). */
+  .float-panel {
+    border: 1px solid var(--ui-chrome-border);
+    border-radius: 8px;
+    background-color: var(--ui-panel);
+  }
+
+  /* A 30px icon tile with a 2px depth edge: 16px icon, 6px padding, 1px
+     border. Lifts on hover, presses on click. */
+  .nav-tile {
+    box-sizing: content-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    padding: 6px;
+    flex-shrink: 0;
+    border: 1px solid var(--ui-tile-border);
+    border-radius: 8px;
+    background: var(--ui-tile);
+    color: var(--ui-tile-fg);
+    box-shadow: 0 2px 0 var(--ui-depth);
+    transition:
+      transform 80ms var(--ui-ease-out),
+      box-shadow 80ms var(--ui-ease-out),
+      border-color 120ms,
+      background-color 120ms,
+      color 120ms;
+  }
+
+  .group\/nav:hover .nav-tile {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 0 var(--ui-depth);
+  }
+
+  .group\/nav:active .nav-tile {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+
+  .group\/nav[aria-current="page"] .nav-tile,
+  .nav-tile.is-active {
+    color: var(--ui-accent-fg);
+    border-color: var(--ui-accent-border);
+    background: linear-gradient(180deg, var(--ui-accent-top), var(--ui-accent-bottom));
+    box-shadow: 0 2px 0 var(--ui-accent-edge);
+  }
+
+  .group\/nav[aria-current="page"]:hover .nav-tile {
+    box-shadow: 0 3px 0 var(--ui-accent-edge);
+  }
+
+  /* Status: a bare 6px dot and plain text. */
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: currentColor;
   }
 }
 
 @layer utilities {
   .container {
-    @apply max-w-5xl;
+    @apply max-w-6xl;
   }
 }
 
@@ -89,7 +279,7 @@
    background; `backwards` holds the tint during the stagger delay. */
 @keyframes row-flash {
   from {
-    background-color: hsl(var(--primary) / 0.2);
+    background-color: hsl(var(--primary) / 0.14);
   }
 }
 

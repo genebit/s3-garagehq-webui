@@ -2,7 +2,7 @@ import { Bucket } from "../types";
 import { ArchiveIcon } from "lucide-react";
 import { readableBytes } from "@/lib/utils";
 import Button from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -26,7 +26,8 @@ type Props = {
 
 const BucketTable = ({ items, sort, onSort }: Props) => {
   return (
-    <Card className="overflow-x-auto">
+    <Card>
+      <CardContent className="overflow-x-auto p-0">
       <Table>
         <TableHeader>
           <TableRow>
@@ -79,6 +80,7 @@ const BucketTable = ({ items, sort, onSort }: Props) => {
           ))}
         </TableBody>
       </Table>
+      </CardContent>
     </Card>
   );
 };

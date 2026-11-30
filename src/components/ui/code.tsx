@@ -11,7 +11,7 @@ const Code = ({ className, children, ...props }: Props) => {
   return (
     <code
       className={cn(
-        "relative block rounded-lg border bg-muted px-4 py-3 pr-12 font-mono text-sm",
+        "relative block rounded-lg border border-control-line bg-control px-3 py-2.5 pr-12 font-mono text-xs text-fg",
         className
       )}
       {...props}

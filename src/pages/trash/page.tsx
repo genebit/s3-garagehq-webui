@@ -165,8 +165,8 @@ const TrashPage = () => {
         </Button>
       </div>
 
-      <Card className="mt-4 md:mt-6">
-        <CardContent className="p-4">
+      <Card className="mt-5">
+        <CardContent className="overflow-x-auto p-0">
           {error ? (
             <Alert variant="destructive">
               <CircleXIcon />

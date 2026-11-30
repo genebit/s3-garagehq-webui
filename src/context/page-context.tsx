@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import React, {
   createContext,
   memo,
@@ -8,10 +9,23 @@ import React, {
   useState,
 } from "react";
 
+/** A page's own menu, shown in place of the main menu in the sidebar (like
+ * a bucket's Overview / Permissions / Browse). Items link to `?<param>=name`. */
+export type PageNav = {
+  /** The menu the back row returns to, e.g. "Buckets". */
+  parent: string;
+  /** Name of this menu, e.g. the bucket's name. */
+  title: string;
+  /** Query parameter selecting the item; the first item is the default. */
+  param: string;
+  items: { name: string; title: string; icon?: LucideIcon }[];
+};
+
 type PageContextValues = {
   title: string | null;
   prev: string | null;
   actions: React.ReactNode | null;
+  nav: PageNav | null;
 };
 
 export const PageContext = createContext<
@@ -25,6 +39,7 @@ const initialValues: PageContextValues = {
   title: null,
   prev: null,
   actions: null,
+  nav: null,
 };
 
 export const PageContextProvider = ({ children }: PropsWithChildren) => {

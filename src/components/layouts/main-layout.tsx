@@ -1,26 +1,31 @@
 import { PageContext } from "@/context/page-context";
-import { Suspense, useContext, useEffect } from "react";
-import {
-  Link,
-  Navigate,
-  Outlet,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import { Fragment, Suspense, useContext, useEffect } from "react";
+import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
+import { useStore } from "zustand";
+import { MenuIcon, X } from "lucide-react";
 import Sidebar from "../containers/sidebar";
-import { ArrowLeft, ChevronRight, MenuIcon } from "lucide-react";
 import { useDisclosure } from "@/hooks/useDisclosure";
 import { useAuth } from "@/hooks/useAuth";
+import { cn } from "@/lib/utils";
+import { APP_VERSION } from "@/lib/consts";
+import appStore from "@/stores/app-store";
+import garageLogo from "@/assets/garage-logo.svg";
 import UserMenu from "../containers/user-menu";
 import ThemeToggle from "../containers/theme-toggle";
-import Button from "../ui/button";
 import UploadPanel from "../containers/upload-panel";
 import WhatsNew from "../containers/whats-new";
 
+/*
+ * The app shell follows Coolify's "floating" navigation: the top bar groups
+ * and the sidebar are framed panels floating over a dotted canvas, and the
+ * page content scrolls on that canvas between them. Below lg a sticky top
+ * bar and a drawer replace them.
+ */
 const MainLayout = () => {
   const sidebar = useDisclosure();
   const { pathname } = useLocation();
   const auth = useAuth();
+  const collapsed = useStore(appStore, (s) => s.sidebarCollapsed);
 
   useEffect(() => {
     if (sidebar.isOpen) {
@@ -51,34 +56,51 @@ const MainLayout = () => {
   }
 
   return (
-    <div className="flex h-screen max-h-dvh overflow-hidden bg-background text-foreground">
-      {/* Desktop sidebar */}
-      <div className="hidden md:block">
-        <Sidebar />
-      </div>
+    <div
+      className="dot-canvas relative flex h-screen max-h-dvh flex-col overflow-hidden text-fg"
+      style={{ "--sidebar-w": collapsed ? "3.25rem" : "14rem" } as React.CSSProperties}
+    >
+      {/* Desktop top bar and sidebar */}
+      <DesktopTopBar collapsed={collapsed} />
+      <aside
+        aria-label="Sidebar"
+        className="float-panel fixed bottom-2 left-2 top-16 z-30 hidden w-[var(--sidebar-w)] overflow-hidden bg-sidebar transition-[width] duration-200 ease-ui-out lg:block"
+      >
+        <Sidebar collapsed={collapsed} />
+      </aside>
 
-      {/* Mobile sidebar */}
+      {/* Mobile top bar and drawer */}
+      <MobileTopBar onMenu={sidebar.onOpen} />
       {sidebar.isOpen ? (
-        <div className="fixed inset-0 z-40 md:hidden">
-          <div
-            className="absolute inset-0 bg-black/50"
-            onClick={sidebar.onClose}
-          />
-          <div className="absolute inset-y-0 left-0 z-50">
-            <Sidebar />
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="absolute inset-0 bg-black/50 animate-in fade-in-0" onClick={sidebar.onClose} />
+          <div className="absolute inset-y-0 left-0 flex w-[min(18rem,85vw)] flex-col border-r border-chrome bg-sidebar animate-in slide-in-from-left-8">
+            <div className="flex h-12 shrink-0 items-center justify-between border-b border-divider pl-4 pr-2">
+              <Brand />
+              <button
+                type="button"
+                aria-label="Close menu"
+                onClick={sidebar.onClose}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-fg-faint hover:text-fg"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="min-h-0 flex-1">
+              <Sidebar />
+            </div>
           </div>
         </div>
       ) : null}
 
-      <div className="flex flex-1 flex-col overflow-hidden">
-        <Header onSidebarOpen={sidebar.onOpen} />
-
-        <main className="flex-1 overflow-y-auto p-4 md:p-8">
+      <main className="min-h-0 flex-1 overflow-y-auto lg:ml-[calc(var(--sidebar-w)+1rem)] lg:pt-16 lg:transition-[margin] lg:duration-200">
+        <div className="px-4 pb-10 pt-5 sm:px-6 lg:pl-2 lg:pr-4 lg:pt-1">
+          <PageTitle />
           <Suspense>
             <Outlet />
           </Suspense>
-        </main>
-      </div>
+        </div>
+      </main>
 
       <UploadPanel />
       <WhatsNew />
@@ -86,80 +108,121 @@ const MainLayout = () => {
   );
 };
 
-type HeaderProps = {
-  onSidebarOpen: () => void;
-};
+const Brand = ({ compact = false }: { compact?: boolean }) => (
+  <Link to="/" className="flex min-w-0 items-center gap-2" aria-label="Garage Web UI home">
+    <img src={garageLogo} alt="" className="h-6 w-6 shrink-0" />
+    {!compact ? (
+      <span className="flex min-w-0 items-baseline gap-1.5">
+        <span className="truncate text-[15px] font-semibold tracking-tight text-fg">Garage</span>
+        <span className="text-[10.5px] font-medium text-fg-faint">v{APP_VERSION}</span>
+      </span>
+    ) : null}
+  </Link>
+);
 
-const Header = ({ onSidebarOpen }: HeaderProps) => {
+/** Where the current page sits: its section, and whether it is nested (a
+ * page with a "prev", like a bucket, whose name is then the heading). */
+const useCrumbs = () => {
   const page = useContext(PageContext);
-  const navigate = useNavigate();
   const { pathname } = useLocation();
-
   const section = pathname.split("/").filter(Boolean)[0];
   const sectionTitle = section
-    ? section.charAt(0).toUpperCase() + section.slice(1)
-    : null;
-  const sectionPath = section ? `/${section}` : "/";
-  // No breadcrumb when the page is the section itself ("recycle-bin" is
-  // "Recycle Bin").
-  const showBreadcrumb =
-    sectionTitle &&
-    page?.title &&
-    page.title.toLowerCase() !== section.replace(/-/g, " ");
+    ? section.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+    : "Dashboard";
+  return { page, section, sectionTitle, nested: !!page?.prev };
+};
+
+const Crumbs = () => {
+  const { page, section, sectionTitle, nested } = useCrumbs();
 
   return (
-    <header className="border-b bg-background">
-      <div className="flex h-16 items-center gap-3 px-4 md:px-8">
-        {page?.prev ? (
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Back"
-            className="-ml-2 rounded-full"
-            onClick={() => navigate(page.prev!, { replace: true })}
+    <div className="flex min-w-0 items-center gap-2 text-13">
+      {nested ? (
+        <Fragment>
+          <Link
+            to={page?.prev || `/${section}`}
+            className="shrink-0 font-medium text-fg-faint transition-colors hover:text-fg"
           >
-            <ArrowLeft size={20} />
-          </Button>
-        ) : (
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Open menu"
-            className="-ml-2 rounded-full md:hidden"
-            onClick={onSidebarOpen}
-          >
-            <MenuIcon size={20} />
-          </Button>
-        )}
+            {sectionTitle}
+          </Link>
+          <span className="text-fg-faint/60" aria-hidden>
+            /
+          </span>
+          <h1 className="truncate font-semibold text-fg">{page?.title}</h1>
+        </Fragment>
+      ) : (
+        <span className="truncate font-medium text-fg">{page?.title || sectionTitle}</span>
+      )}
+    </div>
+  );
+};
 
-        <div className="flex min-w-0 flex-1 items-center gap-1.5">
-          {showBreadcrumb ? (
-            <>
-              <Link
-                to={sectionPath}
-                className="shrink-0 text-sm text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {sectionTitle}
-              </Link>
-              <ChevronRight
-                size={14}
-                className="shrink-0 text-muted-foreground"
-              />
-              <h1 className="truncate text-sm font-medium">{page.title}</h1>
-            </>
-          ) : (
-            <h1 className="truncate text-lg font-semibold">
-              {page?.title || "Dashboard"}
-            </h1>
+/** Top-level pages show their title as the page heading (nested pages show
+ * it in the top bar instead). */
+const PageTitle = () => {
+  const { page, nested } = useCrumbs();
+  if (nested || !page?.title) return null;
+  return <h1 className="mb-5 text-2xl font-semibold tracking-tight text-fg">{page.title}</h1>;
+};
+
+const DesktopTopBar = ({ collapsed }: { collapsed: boolean }) => {
+  const page = useContext(PageContext);
+  const { nested } = useCrumbs();
+
+  return (
+    <header className="pointer-events-none fixed inset-x-2 top-2 z-40 hidden h-12 items-stretch gap-2 lg:flex">
+      <div className="float-panel pointer-events-auto flex min-w-0 max-w-[calc(100%-12rem)] items-stretch">
+        <div
+          className={cn(
+            "flex w-[calc(var(--sidebar-w)-1px)] shrink-0 items-center transition-[width] duration-200 ease-ui-out",
+            collapsed ? "justify-center" : "px-4"
           )}
+        >
+          <Brand compact={collapsed} />
         </div>
-
-        <div className="flex items-center gap-2">
-          {page?.actions}
-          <ThemeToggle />
-          <UserMenu />
-        </div>
+        {nested ? (
+          <div className="flex min-w-0 items-center border-l border-chrome px-4">
+            <Crumbs />
+          </div>
+        ) : null}
       </div>
+
+      <div className="flex-1" />
+
+      <div className="float-panel pointer-events-auto flex shrink-0 items-center gap-1 px-1.5">
+        {page?.actions}
+        <ThemeToggle />
+      </div>
+    </header>
+  );
+};
+
+const MobileTopBar = ({ onMenu }: { onMenu: () => void }) => {
+  const page = useContext(PageContext);
+
+  return (
+    <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-1 border-b border-chrome bg-panel/95 px-4 backdrop-blur-sm sm:px-6 lg:hidden">
+      <Link
+        to="/"
+        aria-label="Garage Web UI home"
+        className="mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-black/[0.04] dark:bg-white/[0.06]"
+      >
+        <img src={garageLogo} alt="" className="h-[18px] w-[18px]" />
+      </Link>
+      <div className="min-w-0 flex-1">
+        <Crumbs />
+      </div>
+      {page?.actions}
+      <ThemeToggle />
+      <UserMenu variant="avatar" />
+      <button
+        type="button"
+        aria-label="Open menu"
+        onClick={onMenu}
+        className="inline-flex h-9 w-9 items-center justify-center rounded-md text-fg-dim hover:text-fg"
+      >
+        <MenuIcon size={18} />
+      </button>
     </header>
   );
 };

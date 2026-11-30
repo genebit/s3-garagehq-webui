@@ -70,9 +70,9 @@ const UsersPage = () => {
         <UserDialog />
       </div>
 
-      <Card className="mt-4 md:mt-8">
-        <CardContent className="p-4">
-          <div className="w-full overflow-x-auto">
+      <Card className="mt-5">
+        <CardContent className="overflow-x-auto p-0">
+          <div className="w-full">
             <Table>
               <TableHeader>
                 <TableRow>

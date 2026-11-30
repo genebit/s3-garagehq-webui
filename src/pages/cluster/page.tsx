@@ -43,7 +43,7 @@ const ClusterPage = () => {
         <CardHeader>
           <CardTitle>Nodes</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           <NodesList nodes={nodes} />
         </CardContent>
       </Card>

@@ -41,13 +41,13 @@ const FormControl = <T extends FieldValues>({
       render={({ field, fieldState, formState }) => (
         <div className={cn("flex flex-col gap-1.5", className)}>
           {title ? (
-            <label className="text-sm font-medium leading-none">{title}</label>
+            <label className="text-13 font-medium leading-none text-fg-dim">{title}</label>
           ) : null}
 
           {render(field, { fieldState, formState })}
 
           {fieldState.error ? (
-            <p className="text-xs text-destructive">
+            <p className="text-xs text-error">
               {fieldState.error.message}
             </p>
           ) : null}

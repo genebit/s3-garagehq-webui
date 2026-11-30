@@ -11,7 +11,6 @@ import { useForm } from "react-hook-form";
 import { registerSchema, RegisterSchema } from "./schema";
 import { InputField } from "@/components/ui/input";
 import { useRegister } from "./hooks";
-import garageLogo from "@/assets/garage-logo.svg";
 
 export default function RegisterPage() {
   const form = useForm<RegisterSchema>({
@@ -23,19 +22,17 @@ export default function RegisterPage() {
   return (
     <form
       onSubmit={form.handleSubmit((v) => register.mutate(v))}
-      className="w-full max-w-md px-4"
     >
       <Card>
-        <CardHeader>
-          <img src={garageLogo} alt="Garage" className="mb-2 h-10 w-10" />
-          <CardTitle>Create owner account</CardTitle>
-          <CardDescription>
+        <CardHeader className="block">
+          <CardTitle className="text-sm text-fg">Create owner account</CardTitle>
+          <CardDescription className="text-13">
             No users exist yet. Set up the first account, which will have full
             owner access.
           </CardDescription>
         </CardHeader>
 
-        <CardContent className="flex flex-col gap-4">
+        <CardContent className="flex flex-col gap-4 p-5">
           <InputField
             form={form}
             name="username"

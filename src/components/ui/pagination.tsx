@@ -42,7 +42,7 @@ const Pagination = ({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground",
+        "flex flex-wrap items-center justify-between gap-2 text-13 text-fg-faint",
         className
       )}
     >

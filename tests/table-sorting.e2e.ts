@@ -92,7 +92,7 @@ describe('table sorting', { session: 'owner' }, () => {
 
   bucketsTest('sorts buckets by name in descending order', async ({ app, screen, browser, buckets }) => {
     await app.open('/buckets');
-    await screen.getByRole('radio', 'List view').or(screen.getByRole('button', 'List view')).tap();
+    await screen.getByRole('button', 'List view').tap();
     const name = screen.getByRole('columnheader', 'Name');
     await expect(name).toHaveAttribute('aria-sort', 'ascending');
 

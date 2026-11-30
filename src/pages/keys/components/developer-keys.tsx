@@ -1,6 +1,6 @@
 import Button from "@/components/ui/button";
 import { Copy, Eye } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -74,14 +74,15 @@ const DeveloperKeys = () => {
   }, []);
 
   return (
-    <Card className="mt-4 md:mt-8">
-      <CardContent className="p-4">
-        <p className="text-sm text-muted-foreground">
+    <Card className="mt-5">
+      <CardHeader>
+        <CardDescription className="mt-0 text-13">
           Access keys for the buckets assigned to you. Use these credentials to
           connect S3-compatible tools directly to your buckets.
-        </p>
-
-        <div className="mt-2 w-full overflow-x-auto">
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="overflow-x-auto p-0">
+        <div className="w-full">
           <Table>
             <TableHeader>
               <TableRow>

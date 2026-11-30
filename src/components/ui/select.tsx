@@ -21,26 +21,26 @@ const Select = forwardRef<any, Props>(({ creatable, ...props }, ref) => {
         menuPortal: () => "select-menu-portal",
         control: (p) =>
           cn(
-            "flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm text-foreground shadow-sm transition-colors",
-            p.isFocused && "ring-1 ring-ring",
+            "flex min-h-8 w-full rounded-lg border border-control-line bg-control px-3 text-sm text-fg transition-colors",
+            p.isFocused && "border-fg-faint ring-1 ring-[var(--ui-focus)]",
             p.isMulti && "py-1.5 flex flex-row gap-2 items-center flex-wrap",
             p.isMulti && p.hasValue ? "h-auto px-2 py-1" : null
           ),
-        placeholder: () => "text-muted-foreground",
-        input: () => "text-foreground",
+        placeholder: () => "text-fg-faint",
+        input: () => "text-fg",
         menuList: () =>
-          "z-50 mt-1 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md",
-        noOptionsMessage: () => "py-4 text-sm text-muted-foreground",
+          "z-50 mt-1 overflow-hidden rounded-[10px] border border-menu-line bg-menu p-1 text-fg shadow-menu",
+        noOptionsMessage: () => "py-4 text-13 text-fg-faint",
         option: (p) =>
           cn(
-            "!cursor-pointer rounded-sm px-2 py-1.5 text-sm text-popover-foreground",
-            p.isSelected || p.isFocused ? "bg-accent text-accent-foreground" : null
+            "!cursor-pointer rounded-md px-2 py-1.5 text-13 text-fg",
+            p.isSelected || p.isFocused ? "bg-black/[0.06] dark:bg-white/[0.07]" : null
           ),
-        singleValue: () => "text-foreground",
+        singleValue: () => "text-fg",
         multiValue: () =>
-          "mr-1 mt-0.5 flex flex-row items-center rounded-md bg-secondary pl-2 text-xs text-secondary-foreground",
+          "mr-1 mt-0.5 flex flex-row items-center rounded-full border border-control-line bg-control pl-2 text-xs text-fg",
         multiValueRemove: () =>
-          "px-1.5 py-1.5 rounded-r-md hover:bg-primary hover:text-primary-foreground",
+          "px-1.5 py-1 rounded-r-full text-fg-faint hover:text-error",
       }}
       noOptionsMessage={() =>
         creatable ? "Type something to add..." : undefined

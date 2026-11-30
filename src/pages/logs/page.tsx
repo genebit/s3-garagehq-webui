@@ -1,5 +1,5 @@
 import Page from "@/context/page-context";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import Input from "@/components/ui/input";
 import Button from "@/components/ui/button";
 import Checkbox from "@/components/ui/checkbox";
@@ -19,10 +19,10 @@ const levelFilters: { key: string; label: string }[] = [
 ];
 
 const levelStyles: Record<LogLevel, string> = {
-  ERROR: "bg-red-500/15 text-red-600 dark:text-red-400",
-  WARN: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
-  INFO: "bg-blue-500/15 text-blue-600 dark:text-blue-400",
-  DEBUG: "bg-muted text-muted-foreground",
+  ERROR: "text-error",
+  WARN: "text-warning",
+  INFO: "text-fg-faint",
+  DEBUG: "text-fg-faint/60",
 };
 
 const LogsPage = () => {
@@ -58,7 +58,7 @@ const LogsPage = () => {
           onChange={(e) => onFilter(() => setSearch(e.target.value))}
         />
 
-        <div className="flex flex-row flex-wrap items-center gap-1">
+        <div className="flex h-8 flex-row flex-wrap items-center gap-0.5 rounded-lg border border-chrome bg-panel p-0.5">
           {levelFilters.map((f) => {
             const count =
               f.key === "all"
@@ -70,19 +70,16 @@ const LogsPage = () => {
                 type="button"
                 onClick={() => onFilter(() => setLevel(f.key))}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+                  "inline-flex h-6 items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors",
                   level === f.key
-                    ? "border-transparent bg-primary text-primary-foreground"
-                    : "hover:bg-accent hover:text-accent-foreground"
+                    ? "bg-black/[0.06] text-fg dark:bg-white/[0.08]"
+                    : "text-fg-faint hover:text-fg"
                 )}
               >
                 {f.label}
                 <span
                   className={cn(
-                    "rounded px-1 text-[10px]",
-                    level === f.key
-                      ? "bg-primary-foreground/20"
-                      : "bg-muted text-muted-foreground"
+                    "tabular-nums text-[11px] text-fg-faint"
                   )}
                 >
                   {count}
@@ -118,8 +115,8 @@ const LogsPage = () => {
         </Button>
       </div>
 
-      <Card className="mt-4 overflow-hidden md:mt-6">
-        <div className="divide-y">
+      <Card className="mt-5">
+        <CardContent className="divide-y divide-divider overflow-hidden p-0">
           {(data?.entries || []).map((entry, idx) => (
             <LogRow key={idx} entry={entry} />
           ))}
@@ -129,7 +126,7 @@ const LogsPage = () => {
               No log entries.
             </p>
           ) : null}
-        </div>
+        </CardContent>
       </Card>
 
       <div className="mt-3 flex items-center justify-between text-sm text-muted-foreground">
@@ -197,34 +194,33 @@ const LogRow = ({ entry }: { entry: LogEntry }) => {
         type="button"
         onClick={() => expandable && setOpen((o) => !o)}
         className={cn(
-          "flex w-full items-start gap-3 px-4 py-2.5 text-left text-sm transition-colors",
-          expandable && "cursor-pointer hover:bg-muted/50"
+          "flex w-full items-start gap-3 px-4 py-2.5 text-left text-13 transition-colors",
+          expandable && "cursor-pointer hover:bg-row-hover"
         )}
       >
         <ChevronDown
           size={14}
           className={cn(
-            "mt-1 shrink-0 text-muted-foreground transition-transform",
+            "mt-1 shrink-0 text-fg-faint transition-transform",
             !expandable && "invisible",
             open && "rotate-180"
           )}
         />
-        <span
-          className={cn(
-            "mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold",
-            levelStyles[entry.level] || levelStyles.INFO
-          )}
-        >
+        <span className="mt-0.5 inline-flex w-14 shrink-0 items-center gap-1.5 font-mono text-[11px] font-medium text-fg-dim">
+          <span
+            className={cn("status-dot", levelStyles[entry.level] || levelStyles.INFO)}
+            aria-hidden
+          />
           {entry.level}
         </span>
-        <span className="mt-0.5 w-32 shrink-0 whitespace-nowrap text-xs text-muted-foreground">
+        <span className="mt-0.5 w-32 shrink-0 whitespace-nowrap font-mono text-[11px] text-fg-faint">
           {entry.timestamp
             ? dayjs(entry.timestamp).format("MMM D HH:mm:ss")
             : "—"}
         </span>
         <span
           className={cn(
-            "min-w-0 flex-1 text-xs",
+            "min-w-0 flex-1 text-13 text-fg",
             open ? "whitespace-pre-wrap break-words" : "truncate"
           )}
         >
@@ -233,13 +229,13 @@ const LogRow = ({ entry }: { entry: LogEntry }) => {
       </button>
 
       {open && contextEntries.length ? (
-        <dl className="grid grid-cols-[140px_1fr] gap-x-3 gap-y-1 border-t bg-muted/30 px-4 py-3 pl-11 text-xs">
+        <dl className="grid grid-cols-[140px_1fr] gap-x-3 gap-y-1 border-t border-divider bg-log px-4 py-3 pl-11 text-xs">
           {contextEntries.map(([key, value]) => (
             <div key={key} className="contents">
-              <dt className="text-muted-foreground">
+              <dt className="text-fg-faint">
                 {contextLabels[key] || key}
               </dt>
-              <dd className="break-all font-mono">{String(value)}</dd>
+              <dd className="break-all font-mono text-fg-dim">{String(value)}</dd>
             </div>
           ))}
         </dl>

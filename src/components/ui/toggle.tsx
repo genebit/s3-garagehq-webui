@@ -13,14 +13,14 @@ const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
     return (
       <label
         className={cn(
-          "inline-flex cursor-pointer items-center justify-start gap-2 py-1 text-sm font-medium",
+          "inline-flex cursor-pointer items-center justify-start gap-2 py-1 text-13 font-medium text-fg-dim",
           className
         )}
       >
         <span className="relative inline-flex">
           <input ref={ref} type="checkbox" className="peer sr-only" {...props} />
-          <span className="h-5 w-9 rounded-full bg-input transition-colors peer-checked:bg-primary" />
-          <span className="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-background shadow transition-transform peer-checked:translate-x-4" />
+          <span className="h-5 w-9 rounded-full border border-control-line bg-control transition-colors peer-checked:border-[var(--ui-accent-border)] peer-checked:bg-[linear-gradient(180deg,var(--ui-accent-top),var(--ui-accent-bottom))] peer-focus-visible:ring-1 peer-focus-visible:ring-[var(--ui-focus)]" />
+          <span className="absolute left-[3px] top-[3px] h-3.5 w-3.5 rounded-full bg-fg-faint shadow-sm transition-transform peer-checked:translate-x-4 peer-checked:bg-[var(--ui-accent-fg)]" />
         </span>
         {label}
       </label>

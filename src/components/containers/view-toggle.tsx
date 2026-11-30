@@ -10,36 +10,28 @@ type Props = {
   className?: string;
 };
 
-const options = [
-  { value: "grid", label: "Grid view", icon: LayoutGrid },
-  { value: "list", label: "List view", icon: List },
-] as const;
+/**
+ * Switches a collection between list and grid. Following Coolify's design
+ * language it shows only the view that is not current, as one icon button:
+ * the grid icon in list view, the list icon in grid view.
+ */
+const ViewToggle = ({ value, onChange, className }: Props) => {
+  const next = value === "grid" ? "list" : "grid";
+  const label = next === "grid" ? "Grid view" : "List view";
+  const Icon = next === "grid" ? LayoutGrid : List;
 
-/** Two pressed-state buttons switching between a grid and a list layout. */
-const ViewToggle = ({ value, onChange, className }: Props) => (
-  <div
-    role="group"
-    aria-label="Layout"
-    className={cn("inline-flex shrink-0 rounded-md border p-0.5", className)}
-  >
-    {options.map((opt) => (
-      <Button
-        key={opt.value}
-        variant="ghost"
-        size="icon"
-        aria-label={opt.label}
-        aria-pressed={value === opt.value}
-        title={opt.label}
-        className={cn(
-          "h-8 w-8",
-          value === opt.value && "bg-accent text-accent-foreground"
-        )}
-        onClick={() => onChange(opt.value)}
-      >
-        <opt.icon size={16} />
-      </Button>
-    ))}
-  </div>
-);
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label={label}
+      title={label}
+      className={cn("shrink-0", className)}
+      onClick={() => onChange(next)}
+    >
+      <Icon size={16} strokeWidth={1.75} />
+    </Button>
+  );
+};
 
 export default ViewToggle;

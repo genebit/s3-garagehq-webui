@@ -11,8 +11,9 @@ describe('object browser layouts', { session: 'owner' }, () => {
 
     await screen.getByRole('button', 'Grid view').tap();
 
-    await expect(screen.getByRole('button', 'Grid view')).toHaveAttribute('aria-pressed', 'true');
-    await expect(screen.getByRole('button', 'List view')).toHaveAttribute('aria-pressed', 'false');
+    // The switch offers the other view: list, now that the grid is shown.
+    await expect(screen.getByRole('button', 'List view')).toBeVisible();
+    await expect(screen.getByRole('button', 'Grid view')).toHaveCount(0);
     const grid = screen.getByRole('list', 'Files and folders');
     await expect(grid.getByRole('listitem')).toHaveCount(2);
     await expect(grid.getByRole('button', 'photos')).toBeVisible();
@@ -28,7 +29,7 @@ describe('object browser layouts', { session: 'owner' }, () => {
 
     await screen.getByRole('button', 'List view').tap();
 
-    await expect(screen.getByRole('button', 'List view')).toHaveAttribute('aria-pressed', 'true');
+    await expect(screen.getByRole('button', 'Grid view')).toBeVisible();
     await expect(screen.getByRole('table')).toBeVisible();
     await expect(screen.getByRole('row').filter({ hasText: 'notes' })).toBeVisible();
   });
@@ -42,7 +43,7 @@ describe('object browser layouts', { session: 'owner' }, () => {
     await screen.getByRole('button', 'photos').tap();
     await screen.getByRole('button', 'beach.txt').waitFor();
 
-    await expect(screen.getByRole('button', 'Grid view')).toHaveAttribute('aria-pressed', 'true');
+    await expect(screen.getByRole('button', 'List view')).toBeVisible();
     await expect(screen.getByRole('list', 'Files and folders').getByRole('listitem')).toHaveCount(1);
   });
 
@@ -54,7 +55,7 @@ describe('object browser layouts', { session: 'owner' }, () => {
 
     await app.open(browsePath(bucketId, folder.prefix));
 
-    await expect(screen.getByRole('button', 'Grid view')).toHaveAttribute('aria-pressed', 'true');
+    await expect(screen.getByRole('button', 'List view')).toBeVisible();
     await expect(screen.getByRole('list', 'Files and folders')).toBeVisible();
   });
 

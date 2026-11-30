@@ -11,6 +11,8 @@ type AppState = {
   /** Layout of the object browser, kept across folders and reloads. */
   browseView: BrowseView;
   browsePaneCollapsed: boolean;
+  /** Desktop sidebar shows icons only. */
+  sidebarCollapsed: boolean;
 };
 
 const store = createStore(
@@ -20,6 +22,7 @@ const store = createStore(
       bucketsView: "grid",
       browseView: "list",
       browsePaneCollapsed: false,
+      sidebarCollapsed: false,
     }),
     {
       name: "appdata",
@@ -36,6 +39,8 @@ const appStore = {
   setBrowseView: (browseView: BrowseView) => store.setState({ browseView }),
   setBrowsePaneCollapsed: (browsePaneCollapsed: boolean) =>
     store.setState({ browsePaneCollapsed }),
+  toggleSidebar: () =>
+    store.setState((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
 };
 
 export default appStore;

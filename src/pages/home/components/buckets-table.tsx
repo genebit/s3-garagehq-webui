@@ -33,7 +33,7 @@ const BucketsTable = ({ buckets }: Props) => {
           View all
         </Button>
       </CardHeader>
-      <CardContent>
+      <CardContent className="overflow-x-auto p-0">
         <Table>
           <TableHeader>
             <TableRow>

@@ -1,6 +1,6 @@
 import { useParams } from "react-router-dom";
 import { useBucket } from "./hooks";
-import Page from "@/context/page-context";
+import Page, { PageNav } from "@/context/page-context";
 import TabView, { Tab } from "@/components/containers/tab-view";
 import {
   ChartLine,
@@ -56,12 +56,24 @@ const ManageBucketPage = () => {
 
   const name = data?.globalAliases[0];
 
+  // From lg up the bucket's sections live in the sidebar instead of tabs.
+  const nav = useMemo<PageNav>(
+    () => ({
+      parent: "Buckets",
+      title: name || "Bucket",
+      param: "tab",
+      items: tabs.map((t) => ({ name: t.name, title: t.title || t.name, icon: t.icon })),
+    }),
+    [name, tabs]
+  );
+
   return (
     <>
       <Page
         title={name || "Manage Bucket"}
         prev="/buckets"
         actions={data && canManage ? <MenuButton /> : undefined}
+        nav={nav}
       />
 
       {isLoading && (
@@ -82,7 +94,7 @@ const ManageBucketPage = () => {
           <BucketContext.Provider
             value={{ bucket: data, refetch, bucketName: name || "", canManage }}
           >
-            <TabView tabs={tabs} />
+            <TabView tabs={tabs} className="lg:hidden" contentClassName="lg:mt-0" />
           </BucketContext.Provider>
         </div>
       )}

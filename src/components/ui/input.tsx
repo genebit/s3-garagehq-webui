@@ -11,7 +11,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       <input
         ref={ref}
         className={cn(
-          "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+          "flex h-8 w-full rounded-lg border border-control-line bg-control text-fg px-3 py-1 text-sm transition-[border-color,box-shadow] duration-150 ease-ui-out placeholder:text-fg-faint hover:border-fg-faint/40 focus-visible:border-fg-faint focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--ui-focus)] disabled:cursor-not-allowed disabled:opacity-50",
           className
         )}
         {...props}

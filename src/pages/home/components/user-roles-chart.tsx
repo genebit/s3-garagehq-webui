@@ -7,11 +7,12 @@ import { User } from "@/pages/users/types";
 // Role has a real hierarchy (owner > admin > developer), so it's ordinal, not
 // nominal: one hue, monotone lightness, rather than three unrelated hues.
 // Steps validated with scripts/validate_palette.js --ordinal against this
-// app's actual card surfaces (light #ffffff / dark #0b111e).
+// card well (light #ffffff / dark #121212). Roles are ranked, so a
+// monochrome lightness ramp (owner darkest in light, lightest in dark).
 const ROLE_COLORS: Record<string, { light: string; dark: string; label: string }> = {
-  owner: { light: "#1c5cab", dark: "#184f95", label: "Owner" },
-  admin: { light: "#3987e5", dark: "#2a78d6", label: "Admin" },
-  developer: { light: "#86b6ef", dark: "#5598e7", label: "Developer" },
+  owner: { light: "#171717", dark: "#f2f2f2", label: "Owner" },
+  admin: { light: "#737373", dark: "#a3a3a3", label: "Admin" },
+  developer: { light: "#b8b8b8", dark: "#5c5c5c", label: "Developer" },
 };
 const ROLE_ORDER = ["owner", "admin", "developer"];
 
@@ -64,7 +65,7 @@ const UserRolesChart = ({ users }: Props) => {
       </CardHeader>
       <CardContent>
         {total === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">
+          <p className="py-8 text-center text-13 text-fg-faint">
             No users yet.
           </p>
         ) : (
@@ -112,7 +113,7 @@ const UserRolesChart = ({ users }: Props) => {
 
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                 <p className="text-2xl font-semibold">{total}</p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-fg-faint">
                   user{total === 1 ? "" : "s"}
                 </p>
               </div>
@@ -124,7 +125,7 @@ const UserRolesChart = ({ users }: Props) => {
               {ROLE_ORDER.map((role) => (
                 <li
                   key={role}
-                  className="flex items-center gap-2 text-sm"
+                  className="flex items-center gap-2 text-13"
                   onMouseEnter={() => setActive(role)}
                   onMouseLeave={() => setActive(null)}
                 >
@@ -132,7 +133,7 @@ const UserRolesChart = ({ users }: Props) => {
                     className="size-2.5 shrink-0 rounded-full"
                     style={{ backgroundColor: ROLE_COLORS[role][mode] }}
                   />
-                  <span className="text-muted-foreground">
+                  <span className="text-fg-faint">
                     {ROLE_COLORS[role].label}
                   </span>
                   <span className="font-medium tabular-nums">{counts[role]}</span>

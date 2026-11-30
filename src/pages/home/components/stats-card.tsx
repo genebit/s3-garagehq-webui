@@ -9,6 +9,7 @@ type Props = {
   children?: React.ReactNode;
 };
 
+/** A compact collection tile: an icon tile, the value, and an 11px label. */
 const StatsCard = ({
   title,
   value,
@@ -17,20 +18,22 @@ const StatsCard = ({
   children,
 }: Props) => {
   return (
-    <div className="flex flex-row items-center gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-sm">
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-        <Icon size={20} />
-      </div>
+    <div className="rounded-xl border border-card-line bg-card-outer p-1.5 shadow-card">
+      <div className="flex min-h-[72px] flex-row items-center gap-3 rounded-lg border border-well-line bg-well px-3.5 py-3 shadow-well">
+        <span className="nav-tile">
+          <Icon size={16} strokeWidth={1.5} />
+        </span>
 
-      <div className="flex-1 truncate">
-        {children != null ? (
-          children
-        ) : (
-          <p className={cn("truncate text-2xl font-semibold", valueClassName)}>
-            {typeof value === "undefined" ? "..." : value}
-          </p>
-        )}
-        <p className="truncate text-sm text-muted-foreground">{title}</p>
+        <div className="min-w-0 flex-1">
+          {children != null ? (
+            children
+          ) : (
+            <p className={cn("truncate text-xl font-semibold tracking-tight text-fg", valueClassName)}>
+              {typeof value === "undefined" ? "..." : value}
+            </p>
+          )}
+          <p className="truncate text-2xs font-medium text-fg-faint">{title}</p>
+        </div>
       </div>
     </div>
   );

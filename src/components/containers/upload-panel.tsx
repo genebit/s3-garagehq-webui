@@ -82,9 +82,9 @@ const UploadPanel = () => {
     : `Uploading ${done}/${tasks.length}`;
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 w-[360px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border bg-card text-card-foreground shadow-lg">
-      <div className="flex items-center gap-1 border-b px-4 py-2.5">
-        <p className="flex-1 truncate text-sm font-medium">{title}</p>
+    <div className="fixed bottom-4 right-4 z-50 w-[360px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-card-line bg-panel text-fg shadow-menu">
+      <div className="flex items-center gap-1 border-b border-divider px-4 py-2">
+        <p className="flex-1 truncate text-13 font-semibold text-fg-dim">{title}</p>
         <Button
           variant="ghost"
           size="icon"
@@ -110,7 +110,7 @@ const UploadPanel = () => {
         <div
           className={cn(
             "h-full transition-all",
-            errors ? "bg-red-500" : allDone ? "bg-emerald-500" : "bg-primary"
+            errors ? "bg-error" : allDone ? "bg-success" : "bg-fg"
           )}
           style={{ width: `${overall}%` }}
         />
@@ -145,7 +145,7 @@ const TaskRow = ({ task }: { task: UploadTask }) => {
             className={cn(
               "shrink-0 text-xs",
               task.status === "error" && task.error !== "Cancelled"
-                ? "text-red-500"
+                ? "text-error"
                 : "text-muted-foreground"
             )}
             title={task.detail}
@@ -174,7 +174,7 @@ const TaskRow = ({ task }: { task: UploadTask }) => {
 
       <span className="flex min-w-6 shrink-0 justify-end">
         {task.status === "success" ? (
-          <Check size={16} className="text-emerald-500" />
+          <Check size={16} className="text-success" />
         ) : task.status === "error" ? (
           <span className="flex items-center gap-1">
             <button
@@ -186,7 +186,7 @@ const TaskRow = ({ task }: { task: UploadTask }) => {
             >
               <RotateCw size={14} />
             </button>
-            <CircleAlert size={16} className="text-red-500" />
+            <CircleAlert size={16} className="text-error" />
           </span>
         ) : task.status === "uploading" ? (
           <button

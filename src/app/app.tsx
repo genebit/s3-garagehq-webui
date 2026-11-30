@@ -1,10 +1,10 @@
 import { PageContextProvider } from "@/context/page-context";
 import Router from "./router";
-import { Toaster } from "sonner";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import ThemeProvider from "@/components/containers/theme-provider";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
+import Toasts from "@/components/containers/toasts";
 import "./styles.css";
 
 const App = () => {
@@ -15,7 +15,7 @@ const App = () => {
       <QueryClientProvider client={queryClient}>
         <Router />
       </QueryClientProvider>
-      <Toaster richColors />
+      <Toasts />
       <ConfirmDialog />
       <ThemeProvider />
     </PageContextProvider>

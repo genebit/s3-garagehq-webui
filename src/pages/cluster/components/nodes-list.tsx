@@ -171,7 +171,7 @@ const NodesList = ({ nodes }: NodeListProps) => {
 
   return (
     <>
-      <div className="my-2 flex flex-col items-stretch gap-x-4 gap-y-2 sm:flex-row sm:items-center">
+      <div className="flex flex-col items-stretch gap-x-4 gap-y-2 border-b border-divider p-3 sm:flex-row sm:items-center">
         <Input
           placeholder="Search..."
           className="sm:max-w-xs"
@@ -206,7 +206,7 @@ const NodesList = ({ nodes }: NodeListProps) => {
       </div>
 
       {hasStagedChanges && (
-        <Alert>
+        <Alert className="m-3 w-auto">
           <Info />
           <AlertDescription>
             There are staged layout changes that need to be applied. Press
@@ -216,7 +216,7 @@ const NodesList = ({ nodes }: NodeListProps) => {
       )}
 
       {applyChanges.data?.message ? (
-        <Alert className="relative overflow-x-auto">
+        <Alert className="relative m-3 w-auto overflow-x-auto">
           <CheckCircle />
           <AlertDescription>
             <pre className="text-xs">{applyChanges.data.message.join("\n")}</pre>
@@ -232,7 +232,7 @@ const NodesList = ({ nodes }: NodeListProps) => {
         </Alert>
       ) : null}
 
-      <div className="min-h-[400px] w-full overflow-x-auto overflow-y-hidden">
+      <div className="w-full overflow-x-auto overflow-y-hidden rounded-b-lg">
         <Table className="min-w-[800px]">
           <TableHeader>
             <TableRow>
