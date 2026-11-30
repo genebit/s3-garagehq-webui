@@ -15,6 +15,7 @@ import UserMenu from "../containers/user-menu";
 import ThemeToggle from "../containers/theme-toggle";
 import Button from "../ui/button";
 import UploadPanel from "../containers/upload-panel";
+import WhatsNew from "../containers/whats-new";
 
 const MainLayout = () => {
   const sidebar = useDisclosure();
@@ -80,6 +81,7 @@ const MainLayout = () => {
       </div>
 
       <UploadPanel />
+      <WhatsNew />
     </div>
   );
 };

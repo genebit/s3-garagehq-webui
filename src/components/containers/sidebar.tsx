@@ -6,12 +6,15 @@ import {
   KeySquare,
   LayoutDashboard,
   ScrollText,
+  Sparkles,
   Trash2,
   UsersRound,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import garageLogo from "@/assets/garage-logo.svg";
 import { Role, useAuth } from "@/hooks/useAuth";
+import { APP_VERSION } from "@/lib/consts";
+import { openChangelog } from "@/stores/changelog-dialog";
 
 const managerRoles: Role[] = ["owner", "admin"];
 
@@ -83,6 +86,14 @@ const Sidebar = () => {
           <p className="text-xs capitalize text-muted-foreground">
             {auth.user.role}
           </p>
+          <button
+            type="button"
+            onClick={openChangelog}
+            className="mt-1.5 inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <Sparkles size={12} aria-hidden />
+            What's new · v{APP_VERSION}
+          </button>
         </div>
       ) : null}
 

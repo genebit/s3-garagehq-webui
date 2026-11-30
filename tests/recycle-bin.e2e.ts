@@ -179,7 +179,7 @@ describe('recycle bin', { session: 'owner' }, () => {
     await screen.getByPlaceholder('Enter your username').fill(developer.username);
     await screen.getByPlaceholder('••••••••').fill(developer.password);
     await screen.getByRole('button', 'Sign In').tap();
-    await expect(browser).toHaveURL('/');
+    await screen.getByRole('button', 'Got it').tap(); // first sign-in release notes
 
     await screen.getByRole('link', 'Recycle Bin').tap();
 

@@ -8,5 +8,8 @@ test.setup('sign in as the owner', { sessions: ['owner'] }, async ({ app, screen
   await screen.getByPlaceholder('••••••••').fill(owner.password);
   await screen.getByRole('button', 'Sign In').tap();
   await expect(browser).toHaveURL('/');
+  // A first sign-in shows the release notes; dismissing them is remembered.
+  await screen.getByRole('button', 'Got it').tap();
+  await expect(screen.getByRole('dialog')).toHaveCount(0);
   await session.save('owner');
 });
