@@ -155,11 +155,13 @@ func (t *Trash) GetAll(w http.ResponseWriter, r *http.Request) {
 		aliases = append(aliases, b.Alias)
 		purged, err := purgeExpiredTrash(r.Context(), client, b.Alias, time.Now())
 		logPurged(b.Alias, purged)
-		if err != nil {
-			utils.ResponseError(w, fmt.Errorf("cannot read the recycle bin of %s: %w", b.Alias, err))
-			return
+		var list []trashItem
+		if err == nil {
+			list, err = listTrash(r.Context(), client, b.Alias)
 		}
-		list, err := listTrash(r.Context(), client, b.Alias)
+		if isNoSuchBucket(err) {
+			continue // deleted since the bucket list was read
+		}
 		if err != nil {
 			utils.ResponseError(w, fmt.Errorf("cannot read the recycle bin of %s: %w", b.Alias, err))
 			return

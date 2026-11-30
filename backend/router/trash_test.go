@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 )
 
 var trashNow = time.Date(2026, 6, 1, 12, 0, 0, 0, time.UTC)
@@ -184,5 +186,14 @@ func TestListTrashSurvivesVanishingAndBrokenManifests(t *testing.T) {
 	}
 	if len(items) != 1 || items[0].ID != broken.ID || items[0].Key != "(unknown)/" {
 		t.Errorf("items = %+v, want only the broken entry, as unknown", items)
+	}
+}
+
+func TestIsNoSuchBucket(t *testing.T) {
+	if !isNoSuchBucket(&types.NoSuchBucket{}) {
+		t.Error("NoSuchBucket not recognised")
+	}
+	if isNoSuchBucket(errors.New("boom")) || isNoSuchBucket(nil) {
+		t.Error("other errors recognised as NoSuchBucket")
 	}
 }

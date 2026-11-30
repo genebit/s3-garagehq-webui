@@ -38,3 +38,13 @@ func isNotFound(err error) bool {
 	return errors.As(err, &apiErr) &&
 		(apiErr.ErrorCode() == "NotFound" || apiErr.ErrorCode() == "NoSuchKey")
 }
+
+// isNoSuchBucket reports whether err is S3's "no such bucket" error.
+func isNoSuchBucket(err error) bool {
+	var noBucket *types.NoSuchBucket
+	if errors.As(err, &noBucket) {
+		return true
+	}
+	var apiErr smithy.APIError
+	return errors.As(err, &apiErr) && apiErr.ErrorCode() == "NoSuchBucket"
+}
