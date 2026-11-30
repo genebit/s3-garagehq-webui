@@ -51,7 +51,9 @@ A simple admin web UI for [Garage](https://garagehq.deuxfleurs.fr/), a self-host
 - **Preview and details pane** for images, video, audio, PDF and text, with size, type, dates and ETag
 - **Shift-click** checkboxes to select a range of rows
 - **Recycle bin**: deleted files and folders are kept for 30 days (configurable) and can be
-  restored, with an **Undo** right after deleting
+  restored, with an **Undo** right after deleting; select several items to restore or delete them
+  permanently at once
+- **Danger Zone** in each bucket's menu for removing the bucket (owners and admins)
 - **Download ZIP** of the selected files and folders, streamed as it is built
 - **Drag files and folders onto a folder** (or a breadcrumb) to move them
 - **List or grid view** in the object browser, remembered across folders and visits
@@ -61,17 +63,25 @@ A simple admin web UI for [Garage](https://garagehq.deuxfleurs.fr/), a self-host
 
 **UI** _(redesigned in this fork)_
 
-- Rebuilt on [shadcn/ui](https://ui.shadcn.com/) + Radix primitives (previously DaisyUI)
-- Simplified to **light/dark mode** only (previously a multi-theme picker)
+- A monochrome take on [Coolify](https://github.com/coollabsio/coolify)'s design language: a dotted
+  canvas with a floating top bar and sidebar, grouped navigation with raised icon tiles, layered
+  cards, compact 13px controls and tactile buttons
+- **Light and dark mode**; the sidebar collapses to icons, and a bucket's sections (Overview,
+  Permissions, Browse, Danger Zone) move into it
+- Built on [shadcn/ui](https://ui.shadcn.com/) + Radix primitives with Geist type (previously DaisyUI)
+- **Customizable sign-in page** and styles without rebuilding the image: mount a folder with a
+  `branding.json`, `custom.css` or `custom.js` (see
+  [Customizing the sign-in page and UI](#customizing-the-sign-in-page-and-ui))
 
 ## Screenshots
 
 More in [misc/SCREENSHOTS.md](misc/SCREENSHOTS.md).
 
-|                                                                                    |                                                                                  |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| [![Login and dashboard](misc/img/login-dashboard.png)](misc/img/login-dashboard.png) <br> Login (password + Google sign-in) and the cluster health dashboard, in light and dark mode | [![Cluster and access keys](misc/img/clusters-keys.png)](misc/img/clusters-keys.png) <br> Cluster node details and access key management |
-| [![Bucket and object management](misc/img/object-mgt.png)](misc/img/object-mgt.png) <br> Buckets, multi-select bulk actions, and the background upload progress panel | [![User management](misc/img/user-mgt.png)](misc/img/user-mgt.png) <br> Managing users, roles, and Google-linked accounts |
+|     |     |
+| --- | --- |
+| [![Sign-in and dashboard](misc/img/login-dashboard.png)](misc/img/login-dashboard.png) <br> Sign-in and the cluster health dashboard, in light and dark mode | [![Buckets and files](misc/img/object-mgt.png)](misc/img/object-mgt.png) <br> Buckets, the file browser with bulk actions and the details pane, grid view and the upload panel |
+| [![Recycle bin and Danger Zone](misc/img/recycle-bin.png)](misc/img/recycle-bin.png) <br> The recycle bin with bulk restore, and removing a bucket from its Danger Zone | [![Custom sign-in page](misc/img/branding.png)](misc/img/branding.png) <br> The default sign-in, and one branded with `branding.json` |
+| [![Cluster and access keys](misc/img/clusters-keys.png)](misc/img/clusters-keys.png) <br> Cluster nodes and layout, and access key management | [![User management](misc/img/user-mgt.png)](misc/img/user-mgt.png) <br> Users and roles, and adding a user |
 | [![Audit logs](misc/img/logs.png)](misc/img/logs.png) <br> Searchable, filterable audit log with expandable request details | |
 
 ## Installation
@@ -318,7 +328,12 @@ Google-only accounts). Assign their role and, for developers, their buckets.
 
 ### Object management
 
-The bucket **Browse** tab supports selecting multiple files and folders (checkbox per row, or
+Each bucket's page has **Overview** (aliases, quota, website access), **Permissions** (which keys can
+use it) and **Browse** sections, in the sidebar on wide screens. Owners and admins also get a
+**Danger Zone** section, in red, for removing the bucket; Garage only removes empty buckets, so it
+says how many objects (recycle bin included) are left.
+
+The **Browse** section supports selecting multiple files and folders (checkbox per row, or
 select-all) to:
 
 - **Delete** — files and folders (recursively) in one action; they go to the recycle bin
@@ -367,7 +382,10 @@ Deleting files or folders moves them to the **Recycle Bin** (sidebar) instead of
 the notification offers **Undo**. The recycle bin page lists what was deleted in every bucket you can
 browse — where it was, its size, who deleted it and when — and when it will be deleted for good.
 From there you can **restore** an item to where it was (refused if something else is there now, so
-nothing is overwritten), delete it permanently, or empty the bin.
+nothing is overwritten), delete it permanently, or empty the bin. Select several items (checkboxes,
+select all, or shift-click a range) to restore or permanently delete them at once; items that can't
+be restored are named and the rest still are. The selection only covers rows shown, so a search or
+bucket filter never acts on hidden items.
 
 Items are deleted permanently after `TRASH_RETENTION` (30 days by default) by an hourly background
 job. The bin is stored in each bucket under a hidden `.trash/` folder, which the browser and search
@@ -409,6 +427,8 @@ What the folder can hold:
 | Anything else, e.g. `seal.png` | Served at its path (`/seal.png`), for use in `branding.json` or your CSS. |
 
 Paths can't leave the folder and dotfiles are never served.
+
+[![The default sign-in page and a branded one](misc/img/branding.png)](misc/img/branding.png)
 
 **`branding.json`.** Every field is optional. Setting `title`, `organization`, `description` or
 `logo` turns the sign-in page into a split layout with your brand panel on the left. Text is shown
@@ -589,5 +609,6 @@ If you encounter any problems, please do not hesitate to submit an issue [here](
 
 - [khairul169](https://github.com/khairul169) — original author of [garage-webui](https://github.com/khairul169/garage-webui)
 - **Gene T. Bitara** — access control & RBAC, Google sign-in, audit log viewer, bulk object
-  management (multi-select, move, share), drag-and-drop uploads with background progress, and the
-  shadcn/ui redesign, in this fork ([genebit/s3-garagehq-webui](https://github.com/genebit/s3-garagehq-webui))
+  management (multi-select, move, share), drag-and-drop uploads with background progress, the
+  recycle bin, ZIP downloads, drag-to-move, sign-in branding, and the shadcn/ui and monochrome
+  redesigns, in this fork ([genebit/s3-garagehq-webui](https://github.com/genebit/s3-garagehq-webui))
