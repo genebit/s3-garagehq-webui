@@ -6,6 +6,7 @@ import {
   KeySquare,
   LayoutDashboard,
   ScrollText,
+  Trash2,
   UsersRound,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
@@ -30,6 +31,7 @@ const pages: {
   { icon: HardDrive, title: "Cluster", path: "/cluster", roles: managerRoles },
   { icon: ArchiveIcon, title: "Buckets", path: "/buckets" },
   { icon: KeySquare, title: "Keys", path: "/keys" },
+  { icon: Trash2, title: "Recycle Bin", path: "/recycle-bin" },
   { icon: UsersRound, title: "Users", path: "/users", roles: managerRoles },
   { icon: ScrollText, title: "Logs", path: "/logs", roles: managerRoles },
 ];

@@ -151,3 +151,16 @@ func TestParseSearchToken(t *testing.T) {
 		}
 	}
 }
+
+func TestSearchFolderSkipsTheRecycleBin(t *testing.T) {
+	m := newMemS3(".trash/1-ab/trash.txt", "trashcan.txt")
+
+	matches, err := searchFolder(context.Background(), m, "b", "", "trash")
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(matches.Prefixes) != 0 || len(matches.Objects) != 1 {
+		t.Errorf("prefixes %v, objects %d; want only trashcan.txt", matches.Prefixes, len(matches.Objects))
+	}
+}

@@ -48,19 +48,30 @@ export const useDeleteObject = (
   });
 };
 
+/** Outcome of moving one key to the recycle bin. */
+export type TrashResult =
+  | { key: string; ok: true; trashId: string }
+  | { key: string; ok: false; error: string };
+
+/** Moves keys (folders with everything in them) to the recycle bin, each on
+ * its own, so one failure doesn't hide what the others did. */
 export const useDeleteObjects = (
   bucket: string,
-  options?: UseMutationOptions<any, Error, string[]>
+  options?: UseMutationOptions<TrashResult[], Error, string[]>
 ) => {
   return useMutation({
-    mutationFn: (keys) =>
-      Promise.all(
+    mutationFn: async (keys) => {
+      const results = await Promise.allSettled(
         keys.map((key) =>
-          api.delete(objectPath(bucket, key), {
-            params: { recursive: key.endsWith("/") },
-          })
+          api.delete<{ trashId: string }>(objectPath(bucket, key))
         )
-      ),
+      );
+      return results.map((res, i): TrashResult =>
+        res.status === "fulfilled"
+          ? { key: keys[i], ok: true, trashId: res.value.trashId }
+          : { key: keys[i], ok: false, error: (res.reason as Error)?.message || "Unknown error" }
+      );
+    },
     ...options,
   });
 };

@@ -131,6 +131,9 @@ func (m *memS3) GetObject(_ context.Context, in *s3.GetObjectInput, _ ...func(*s
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.failGet == aws.ToString(in.Key) {
+		if isTrashKey(m.failGet) {
+			return nil, &types.NoSuchKey{} // deleted between listing and reading
+		}
 		return nil, errors.New("simulated read failure")
 	}
 	data, ok := m.objects[aws.ToString(in.Key)]
@@ -142,6 +145,21 @@ func (m *memS3) GetObject(_ context.Context, in *s3.GetObjectInput, _ ...func(*s
 		ContentLength: aws.Int64(int64(len(data))),
 		LastModified:  aws.Time(time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)),
 	}, nil
+}
+
+func (m *memS3) PutObject(_ context.Context, in *s3.PutObjectInput, _ ...func(*s3.Options)) (*s3.PutObjectOutput, error) {
+	var data []byte
+	if in.Body != nil {
+		var err error
+		if data, err = io.ReadAll(in.Body); err != nil {
+			return nil, err
+		}
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.objects[aws.ToString(in.Key)] = data
+	m.types[aws.ToString(in.Key)] = aws.ToString(in.ContentType)
+	return &s3.PutObjectOutput{}, nil
 }
 
 // source resolves a CopySource ("bucket/key", path-escaped) to its key and

@@ -71,8 +71,12 @@ func (b *Browse) GetObjects(w http.ResponseWriter, r *http.Request) {
 		NextToken: objects.NextContinuationToken,
 	}
 
-	for _, prefix := range objects.CommonPrefixes {
-		result.Prefixes = append(result.Prefixes, *prefix.Prefix)
+	for _, p := range objects.CommonPrefixes {
+		// The recycle bin has its own page.
+		if *p.Prefix == trashPrefix {
+			continue
+		}
+		result.Prefixes = append(result.Prefixes, *p.Prefix)
 	}
 
 	utils.ResponseSuccess(w, result)
@@ -257,15 +261,41 @@ func (b *Browse) PutObject(w http.ResponseWriter, r *http.Request) {
 	utils.ResponseSuccess(w, map[string]interface{}{"key": key, "size": size})
 }
 
+// DeleteObject moves a file or folder to the recycle bin. With
+// ?permanent=true, or for something already in the bin, it is deleted for
+// good instead (a folder needs ?recursive=true as well).
 func (b *Browse) DeleteObject(w http.ResponseWriter, r *http.Request) {
 	bucket := r.PathValue("bucket")
 	key := r.PathValue("key")
 	recursive := r.URL.Query().Get("recursive") == "true"
+	permanent := r.URL.Query().Get("permanent") == "true" || isTrashKey(key)
 	isDirectory := strings.HasSuffix(key, "/")
 
 	client, err := getS3Client(bucket)
 	if err != nil {
 		utils.ResponseError(w, err)
+		return
+	}
+
+	if !permanent {
+		user, _ := utils.GetCurrentUser(r)
+		item, err := moveToTrash(r.Context(), client, bucket, key, user.Username, time.Now())
+		if isNotFound(err) {
+			utils.ResponseErrorStatus(w, fmt.Errorf("%q no longer exists", lastSegment(strings.TrimSuffix(key, "/"))), http.StatusNotFound)
+			return
+		}
+		if err != nil {
+			utils.ResponseError(w, fmt.Errorf("cannot move to the recycle bin: %w", err))
+			return
+		}
+
+		utils.Audit(r, "INFO", fmt.Sprintf("User %s moved %q (%d object(s)) in bucket %q to the recycle bin", utils.AuditUser(r), key, item.Count, bucket), map[string]interface{}{
+			"event":  "object_trash",
+			"bucket": bucket,
+			"key":    key,
+			"count":  item.Count,
+		})
+		utils.ResponseSuccess(w, map[string]interface{}{"trashId": item.ID, "count": item.Count})
 		return
 	}
 

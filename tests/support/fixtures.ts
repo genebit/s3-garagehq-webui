@@ -66,6 +66,14 @@ export const test = base.extend<{ api: Api; bucketId: string; folder: Folder }>(
         api.put(`/browse/${BUCKET}/${encodeKey(prefix + name.replace(/\/?$/, '/'))}`, ''),
     });
     await api.del(`/browse/${BUCKET}/${encodeKey(prefix)}?recursive=true&permanent=true`);
+    // Whatever the test deleted is in the recycle bin; remove it for good.
+    const bin = await api.get('/trash');
+    const { items } = await bin.json<{ items: { id: string; bucket: string; key: string }[] }>();
+    for (const item of items) {
+      if (item.bucket === BUCKET && item.key.startsWith(prefix)) {
+        await api.del(`/trash/${BUCKET}/${item.id}`);
+      }
+    }
   },
 });
 

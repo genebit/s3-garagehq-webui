@@ -200,6 +200,8 @@ func (c *Auth) GetStatus(w http.ResponseWriter, r *http.Request) {
 		"authenticated": false,
 		"googleEnabled": utils.IsGoogleEnabled(),
 		"user":          nil,
+		// How long deleted files stay in the recycle bin.
+		"trashRetentionSeconds": int64(trashRetention.Seconds()),
 	}
 
 	if user, ok := utils.GetCurrentUser(r); ok {

@@ -49,6 +49,9 @@ func searchFolder(ctx context.Context, client s3API, bucket, prefix, term string
 		}
 
 		for _, p := range list.CommonPrefixes {
+			if aws.ToString(p.Prefix) == trashPrefix {
+				continue // the recycle bin has its own page
+			}
 			name := strings.TrimSuffix(strings.TrimPrefix(aws.ToString(p.Prefix), prefix), "/")
 			if strings.Contains(strings.ToLower(name), needle) {
 				matches.Prefixes = append(matches.Prefixes, aws.ToString(p.Prefix))

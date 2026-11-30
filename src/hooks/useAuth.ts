@@ -18,6 +18,8 @@ type AuthResponse = {
   needsSetup: boolean;
   googleEnabled: boolean;
   user: AuthUser | null;
+  /** How long deleted files stay in the recycle bin. */
+  trashRetentionSeconds?: number;
 };
 
 export const useAuth = () => {
@@ -36,6 +38,7 @@ export const useAuth = () => {
     needsSetup: data?.needsSetup,
     googleEnabled: data?.googleEnabled,
     user: data?.user ?? null,
+    trashRetentionSeconds: data?.trashRetentionSeconds ?? 30 * 86400,
     role,
     isOwner: role === "owner",
     isAdmin: role === "admin",

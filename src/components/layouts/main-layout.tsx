@@ -97,8 +97,12 @@ const Header = ({ onSidebarOpen }: HeaderProps) => {
     ? section.charAt(0).toUpperCase() + section.slice(1)
     : null;
   const sectionPath = section ? `/${section}` : "/";
+  // No breadcrumb when the page is the section itself ("recycle-bin" is
+  // "Recycle Bin").
   const showBreadcrumb =
-    sectionTitle && page?.title && page.title.toLowerCase() !== section;
+    sectionTitle &&
+    page?.title &&
+    page.title.toLowerCase() !== section.replace(/-/g, " ");
 
   return (
     <header className="border-b bg-background">

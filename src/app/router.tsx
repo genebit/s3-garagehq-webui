@@ -13,6 +13,7 @@ const ManageBucketPage = lazy(() => import("@/pages/buckets/manage/page"));
 const KeysPage = lazy(() => import("@/pages/keys/page"));
 const UsersPage = lazy(() => import("@/pages/users/page"));
 const LogsPage = lazy(() => import("@/pages/logs/page"));
+const TrashPage = lazy(() => import("@/pages/trash/page"));
 
 const router = createBrowserRouter(
   [
@@ -60,6 +61,10 @@ const router = createBrowserRouter(
         {
           path: "logs",
           Component: LogsPage,
+        },
+        {
+          path: "recycle-bin",
+          Component: TrashPage,
         },
       ],
     },

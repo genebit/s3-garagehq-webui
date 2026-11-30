@@ -38,6 +38,8 @@ func main() {
 		log.Println("Cannot load garage config!", err)
 	}
 
+	router.InitTrash()
+
 	basePath := os.Getenv("BASE_PATH")
 	mux := http.NewServeMux()
 
