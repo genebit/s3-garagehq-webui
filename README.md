@@ -50,6 +50,14 @@ A simple admin web UI for [Garage](https://garagehq.deuxfleurs.fr/), a self-host
 - **Rename** files and folders (never overwrites an existing name)
 - **Preview and details pane** for images, video, audio, PDF and text, with size, type, dates and ETag
 - **Shift-click** checkboxes to select a range of rows
+- **Recycle bin**: deleted files and folders are kept for 30 days (configurable) and can be
+  restored, with an **Undo** right after deleting
+- **Download ZIP** of the selected files and folders, streamed as it is built
+- **Drag files and folders onto a folder** (or a breadcrumb) to move them
+- **List or grid view** in the object browser, remembered across folders and visits
+- **Sortable tables**: click a column header to sort buckets, users, keys, nodes, permissions and
+  files
+- **What's new** dialog after an update, from the bundled [CHANGELOG.md](CHANGELOG.md)
 
 **UI** _(redesigned in this fork)_
 
@@ -224,6 +232,8 @@ Configurable envs:
 | `TMPDIR` | `/data/tmp` | General temp directory (the scratch image has no `/tmp`). Uploads are streamed and don't use it. |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | _(none)_ | Enables Google sign-in when both are set — see [Google sign-in](#google-sign-in-optional). |
 | `GOOGLE_ALLOWED_DOMAINS` | `gbox.adnu.edu.ph,adnu.edu.ph` | Comma-separated hosted-domain allowlist for Google sign-in. |
+| `TRASH_RETENTION` | `30` | How long deleted items stay in the recycle bin: a number of days, or a duration such as `72h`. |
+| `TRASH_SWEEP_INTERVAL` | `1h` | How often expired recycle bin items are deleted permanently. |
 
 `USERS_PATH`, `LOGS_PATH`, and `TMPDIR` all default under `/data`, so make sure that directory is a
 writable, persistent volume (see the `webui-data` volume in the Docker Compose example above).
@@ -310,10 +320,11 @@ Google-only accounts). Assign their role and, for developers, their buckets.
 The bucket **Browse** tab supports selecting multiple files and folders (checkbox per row, or
 select-all) to:
 
-- **Delete** — files and folders (recursively) in one action
+- **Delete** — files and folders (recursively) in one action; they go to the recycle bin
 - **Share** — generate shareable URLs for every selected file at once
 - **Move** — relocate the selection into another folder, including nested folders, via a
   breadcrumb-style folder picker; you can create new destination folders on the fly
+- **Download ZIP** — one archive of the selection, folders included with their structure
 
 Files and folders can also be **dragged and dropped** directly onto the Browse tab — dropping a
 folder recreates its structure (including nested subfolders) in the bucket. A folder-picker button
@@ -336,6 +347,30 @@ any row (or use its ⋯ button) for the full set of actions; right-clicking one 
 rows acts on the whole selection. Click a checkbox, then shift-click another to select every row in
 between. Clicking a file opens it in the details pane — docked on the right on wide screens (collapse
 it with the toolbar button), floating over the list on narrower ones (close it with Esc).
+
+Switch between the **list** and **grid** layouts with the toggle in the toolbar; the grid shows
+image thumbnails and has a **Sort** menu, the list sorts by clicking a column header (sorting applies
+to the page shown). To move entries, drag them onto a folder or onto a folder in the breadcrumb;
+dragging one of several selected entries moves all of them. Folders that can take the drop are
+outlined while you drag. If some items can't be moved, the rest still are and the failures are
+named.
+
+**Download ZIP** (or **Download as ZIP** on a folder's menu) bundles the chosen files into one
+archive named after the folder. The selection is checked first, so a file deleted in the meantime is
+reported before anything downloads; the archive then streams as a normal browser download, so large
+selections don't need memory or disk on the server. A ZIP holds at most 10,000 files.
+
+### Recycle bin
+
+Deleting files or folders moves them to the **Recycle Bin** (sidebar) instead of removing them, and
+the notification offers **Undo**. The recycle bin page lists what was deleted in every bucket you can
+browse — where it was, its size, who deleted it and when — and when it will be deleted for good.
+From there you can **restore** an item to where it was (refused if something else is there now, so
+nothing is overwritten), delete it permanently, or empty the bin.
+
+Items are deleted permanently after `TRASH_RETENTION` (30 days by default) by an hourly background
+job. The bin is stored in each bucket under a hidden `.trash/` folder, which the browser and search
+don't show; it still counts towards the bucket's size and object count until it is emptied.
 
 ### Logs (audit trail)
 
@@ -441,6 +476,27 @@ After changing source code, rebuild and restart just the `webui` service:
 ```sh
 $ docker compose up -d --build webui
 ```
+
+### Tests
+
+```sh
+$ pnpm test                 # unit tests (Vitest)
+$ cd backend && go test ./... # backend unit tests, against an in-memory S3 fake
+$ pnpm test:e2e             # end-to-end tests in Chromium and Firefox
+```
+
+The end-to-end tests ([e2e](https://e2e.com), on Playwright) drive a running web UI backed by a real
+Garage. They expect an owner account `owner` / `e2e-password` (override with
+`E2E_USER_OWNER_USERNAME` and `E2E_USER_OWNER_PASSWORD`) and a bucket with the alias `e2e`
+(`E2E_BUCKET`) that has a key with read and write access; set `APP_URL` if the UI isn't on
+`http://127.0.0.1:13909`. Install the browsers once with `pnpm exec e2e-web install chromium
+firefox`. Each test works in its own folder and removes it afterwards.
+
+### Releases
+
+Record user-facing changes in [CHANGELOG.md](CHANGELOG.md) under `## [Unreleased]` as you go. To
+release, rename that heading to the new version and date and set the same version in
+`package.json`: users see that version's notes in the "What's new" dialog after updating.
 
 ## Troubleshooting
 
