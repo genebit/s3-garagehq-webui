@@ -7,10 +7,11 @@ import {
   CircleXIcon,
   FolderSearch,
   LockKeyhole,
+  TriangleAlert,
 } from "lucide-react";
 import OverviewTab from "./overview/overview-tab";
 import PermissionsTab from "./permissions/permissions-tab";
-import MenuButton from "./components/menu-button";
+import DangerZoneTab from "./danger-zone/danger-zone-tab";
 import BrowseTab from "./browse/browse-tab";
 import { BucketContext } from "./context";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -51,6 +52,17 @@ const ManageBucketPage = () => {
       Component: BrowseTab,
     });
 
+    // Removing the bucket is reserved for owners and admins.
+    if (canManage) {
+      list.push({
+        name: "danger",
+        title: "Danger Zone",
+        icon: TriangleAlert,
+        Component: DangerZoneTab,
+        danger: true,
+      });
+    }
+
     return list;
   }, [canManage]);
 
@@ -62,7 +74,12 @@ const ManageBucketPage = () => {
       parent: "Buckets",
       title: name || "Bucket",
       param: "tab",
-      items: tabs.map((t) => ({ name: t.name, title: t.title || t.name, icon: t.icon })),
+      items: tabs.map((t) => ({
+        name: t.name,
+        title: t.title || t.name,
+        icon: t.icon,
+        danger: t.danger,
+      })),
     }),
     [name, tabs]
   );
@@ -72,7 +89,6 @@ const ManageBucketPage = () => {
       <Page
         title={name || "Manage Bucket"}
         prev="/buckets"
-        actions={data && canManage ? <MenuButton /> : undefined}
         nav={nav}
       />
 

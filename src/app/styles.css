@@ -258,6 +258,18 @@
     box-shadow: 0 3px 0 var(--ui-accent-edge);
   }
 
+  /* A destructive section (Danger Zone): red glyph; red tile when current. */
+  .nav-tile.is-danger {
+    color: var(--ui-error);
+  }
+
+  .group\/nav[aria-current="page"] .nav-tile.is-danger {
+    color: #ffffff;
+    border-color: color-mix(in srgb, var(--ui-error) 80%, black);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--ui-error) 92%, white), var(--ui-error));
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--ui-error) 55%, black);
+  }
+
   /* Status: a bare 6px dot and plain text. */
   .status-dot {
     width: 6px;

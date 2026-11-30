@@ -157,9 +157,10 @@ type NavRowProps = {
   title: string;
   active: boolean;
   collapsed: boolean;
+  danger?: boolean;
 };
 
-const NavRow = ({ to, icon: Icon, title, active, collapsed }: NavRowProps) => (
+const NavRow = ({ to, icon: Icon, title, active, collapsed, danger }: NavRowProps) => (
   <Link
     to={to}
     aria-current={active ? "page" : undefined}
@@ -168,10 +169,12 @@ const NavRow = ({ to, icon: Icon, title, active, collapsed }: NavRowProps) => (
     className={cn(
       "group/nav flex h-9 items-center gap-2.5 rounded-lg text-13 font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--ui-focus)]",
       collapsed ? "justify-center px-0" : "pl-1 pr-2.5",
-      active ? "text-fg" : "text-fg-dim hover:text-fg"
+      danger ? "text-error" : active ? "text-fg" : "text-fg-dim hover:text-fg"
     )}
   >
-    <span className="nav-tile">{Icon ? <Icon size={16} strokeWidth={1.5} /> : null}</span>
+    <span className={cn("nav-tile", danger && "is-danger")}>
+      {Icon ? <Icon size={16} strokeWidth={1.5} /> : null}
+    </span>
     {!collapsed ? <span className="truncate">{title}</span> : null}
   </Link>
 );
@@ -205,15 +208,20 @@ const PageMenu = ({
           {nav.title}
         </p>
       ) : null}
-      {nav.items.map((item) => (
-        <NavRow
+      {nav.items.map((item, i) => (
+        <div
           key={item.name}
-          to={`?${nav.param}=${encodeURIComponent(item.name)}`}
-          icon={item.icon}
-          title={item.title}
-          active={current === item.name}
-          collapsed={collapsed}
-        />
+          className={cn(item.danger && !nav.items[i - 1]?.danger && "mt-2 border-t border-divider pt-2")}
+        >
+          <NavRow
+            to={`?${nav.param}=${encodeURIComponent(item.name)}`}
+            icon={item.icon}
+            title={item.title}
+            active={current === item.name}
+            collapsed={collapsed}
+            danger={item.danger}
+          />
+        </div>
       ))}
     </>
   );

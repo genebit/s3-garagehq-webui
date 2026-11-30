@@ -8,6 +8,8 @@ export type Tab = {
   title?: string;
   icon?: LucideIcon;
   Component?: () => JSX.Element | null;
+  /** Irreversible actions: shown last, in the error color. */
+  danger?: boolean;
 };
 
 type Props = {
@@ -53,7 +55,8 @@ const TabView = ({
               "inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-13 font-medium transition-colors",
               curTab === tab.name
                 ? "bg-black/[0.06] text-fg dark:bg-white/[0.08]"
-                : "hover:text-fg"
+                : "hover:text-fg",
+              tab.danger && "text-error hover:text-error"
             )}
           >
             {Icon ? <Icon size={14} strokeWidth={1.75} /> : null}

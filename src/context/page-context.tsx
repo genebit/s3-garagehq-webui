@@ -18,7 +18,8 @@ export type PageNav = {
   title: string;
   /** Query parameter selecting the item; the first item is the default. */
   param: string;
-  items: { name: string; title: string; icon?: LucideIcon }[];
+  /** `danger` items (irreversible actions) come last, in the error color. */
+  items: { name: string; title: string; icon?: LucideIcon; danger?: boolean }[];
 };
 
 type PageContextValues = {

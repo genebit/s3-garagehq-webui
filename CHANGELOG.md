@@ -15,7 +15,9 @@ update, so write them for the people using it.
   canvas with floating top bar and sidebar panels, grouped navigation with
   raised icon tiles, layered cards, compact 13px controls and tactile buttons,
   in light and dark mode.
-- A bucket's Overview, Permissions and Browse sections move into the sidebar.
+- A bucket's Overview, Permissions and Browse sections move into the sidebar,
+  and removing a bucket moves from the top bar's menu to a red Danger Zone
+  section there.
 - The sidebar can collapse to icons; the account menu, theme and "What's new"
   sit at its foot.
 - The list and grid switch shows the view you can change to.
