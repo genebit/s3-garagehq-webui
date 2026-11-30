@@ -3,10 +3,13 @@ import { persist } from "zustand/middleware";
 
 export type ThemeMode = "light" | "dark";
 export type BucketsView = "grid" | "list";
+export type BrowseView = "grid" | "list";
 
 type AppState = {
   mode: ThemeMode;
   bucketsView: BucketsView;
+  /** Layout of the object browser, kept across folders and reloads. */
+  browseView: BrowseView;
   browsePaneCollapsed: boolean;
 };
 
@@ -15,6 +18,7 @@ const store = createStore(
     () => ({
       mode: "dark",
       bucketsView: "grid",
+      browseView: "list",
       browsePaneCollapsed: false,
     }),
     {
@@ -29,6 +33,7 @@ const appStore = {
   toggleMode: () =>
     store.setState((s) => ({ mode: s.mode === "dark" ? "light" : "dark" })),
   setBucketsView: (bucketsView: BucketsView) => store.setState({ bucketsView }),
+  setBrowseView: (browseView: BrowseView) => store.setState({ browseView }),
   setBrowsePaneCollapsed: (browsePaneCollapsed: boolean) =>
     store.setState({ browsePaneCollapsed }),
 };

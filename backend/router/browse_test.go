@@ -86,3 +86,12 @@ func TestWriteObjectHeaders(t *testing.T) {
 		t.Errorf("Content-Disposition %q", got)
 	}
 }
+
+func TestThumbnailSize(t *testing.T) {
+	cases := map[string]uint{"": 64, "abc": 64, "256": 256, "8": 32, "4096": 512, "-1": 32}
+	for in, want := range cases {
+		if got := thumbnailSize(in); got != want {
+			t.Errorf("thumbnailSize(%q) = %d, want %d", in, got, want)
+		}
+	}
+}

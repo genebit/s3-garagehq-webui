@@ -16,7 +16,7 @@ func CreateThumbnailImage(buffer []byte, width uint, height uint) ([]byte, error
 		return nil, err
 	}
 
-	thumb := resize.Thumbnail(width, height, img, resize.NearestNeighbor)
+	thumb := resize.Thumbnail(width, height, img, resize.Bilinear)
 	buf := new(bytes.Buffer)
 	if err := jpeg.Encode(buf, thumb, nil); err != nil {
 		return nil, err

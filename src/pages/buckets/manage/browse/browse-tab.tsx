@@ -17,8 +17,10 @@ import Actions from "./actions";
 import { BrowseContext, BrowseContextValue } from "./browse-context";
 import BulkActions from "./bulk-actions";
 import MoveDialog from "./move-dialog";
-import ObjectList, { ObjectSortKey } from "./object-list";
-import { nextSort, SortState } from "@/lib/sort";
+import ObjectList from "./object-list";
+import { ObjectSortKey } from "./object-views";
+import { SortState } from "@/lib/sort";
+import ViewToggle from "@/components/containers/view-toggle";
 import ObjectListNavigator from "./object-list-navigator";
 import PreviewPane from "./preview-pane";
 import RenameDialog from "./rename-dialog";
@@ -61,6 +63,7 @@ const BrowseTab = () => {
   const height = useFillHeight(areaRef);
   const isWide = useMediaQuery("(min-width: 1280px)");
   const paneCollapsed = useStore(appStore, (s) => s.browsePaneCollapsed);
+  const view = useStore(appStore, (s) => s.browseView);
   const applySearch = useDebounce(setSearch, 300);
 
   const prefix = prefixHistory[curPrefix] || "";
@@ -202,6 +205,7 @@ const BrowseTab = () => {
               actions={
                 <>
                   <Actions prefix={prefix} />
+                  <ViewToggle value={view} onChange={appStore.setBrowseView} />
                   {isWide ? (
                     <Button
                       variant="ghost"
@@ -223,8 +227,9 @@ const BrowseTab = () => {
               search={search}
               selected={selected}
               onSelectedChange={setSelected}
+              view={view}
               sort={sort}
-              onSort={(key) => setSort((s) => nextSort(s, key))}
+              onSortChange={setSort}
             />
           </Card>
 

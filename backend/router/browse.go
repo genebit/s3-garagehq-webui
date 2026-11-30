@@ -163,14 +163,14 @@ func (b *Browse) GetOneObject(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		thumb, err := utils.CreateThumbnailImage(body, 64, 64)
+		size := thumbnailSize(queryParams.Get("size"))
+		thumb, err := utils.CreateThumbnailImage(body, size, size)
 		if err != nil {
-
 			utils.ResponseError(w, err)
 			return
 		}
 
-		w.Header().Set("Content-Type", "image/png")
+		w.Header().Set("Content-Type", "image/jpeg")
 		w.Write(thumb)
 		return
 	}
@@ -181,6 +181,16 @@ func (b *Browse) GetOneObject(w http.ResponseWriter, r *http.Request) {
 	if _, err := io.Copy(w, object.Body); err != nil {
 		log.Printf("Cannot send %s/%s: %v", bucket, key, err)
 	}
+}
+
+// thumbnailSize parses the ?size= of a thumbnail request: the longest edge in
+// pixels, 64 by default and kept within 32..512.
+func thumbnailSize(value string) uint {
+	size, err := strconv.Atoi(value)
+	if err != nil {
+		return 64
+	}
+	return uint(min(max(size, 32), 512))
 }
 
 func (b *Browse) PutObject(w http.ResponseWriter, r *http.Request) {

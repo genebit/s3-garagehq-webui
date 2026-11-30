@@ -8,11 +8,9 @@ import { useMemo, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useSearchParams } from "react-router-dom";
 import { useStore } from "zustand";
-import appStore, { BucketsView } from "@/stores/app-store";
+import appStore from "@/stores/app-store";
 import Pagination from "@/components/ui/pagination";
-import Button from "@/components/ui/button";
-import { LayoutGrid, List } from "lucide-react";
-import { cn } from "@/lib/utils";
+import ViewToggle from "@/components/containers/view-toggle";
 import { useTableSort } from "@/hooks/useTableSort";
 import { Bucket } from "./types";
 
@@ -100,7 +98,11 @@ const BucketsPage = () => {
             onChange={(e) => onSearchChange(e.target.value)}
           />
           <div className="flex-1" />
-          <ViewToggle value={view} onChange={appStore.setBucketsView} />
+          <ViewToggle
+            value={view}
+            onChange={appStore.setBucketsView}
+            className="self-start sm:self-auto"
+          />
           {auth.isManager ? <CreateBucketDialog /> : null}
         </div>
 
@@ -134,44 +136,6 @@ const BucketsPage = () => {
           />
         ) : null}
       </div>
-    </div>
-  );
-};
-
-type ViewToggleProps = {
-  value: BucketsView;
-  onChange: (value: BucketsView) => void;
-};
-
-const ViewToggle = ({ value, onChange }: ViewToggleProps) => {
-  const options = [
-    { value: "grid", label: "Grid view", icon: LayoutGrid },
-    { value: "list", label: "List view", icon: List },
-  ] as const;
-
-  return (
-    <div
-      role="group"
-      aria-label="Layout"
-      className="inline-flex self-start rounded-md border p-0.5 sm:self-auto"
-    >
-      {options.map((opt) => (
-        <Button
-          key={opt.value}
-          variant="ghost"
-          size="icon"
-          aria-label={opt.label}
-          aria-pressed={value === opt.value}
-          title={opt.label}
-          className={cn(
-            "h-8 w-8",
-            value === opt.value && "bg-accent text-accent-foreground"
-          )}
-          onClick={() => onChange(opt.value)}
-        >
-          <opt.icon size={16} />
-        </Button>
-      ))}
     </div>
   );
 };
