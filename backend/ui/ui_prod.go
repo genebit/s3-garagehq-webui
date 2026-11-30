@@ -20,16 +20,26 @@ func ServeUI(mux *http.ServeMux) {
 	distFs, _ := fs.Sub(embeddedFs, "dist")
 	fileServer := http.FileServer(http.FS(distFs))
 	basePath := os.Getenv("BASE_PATH")
+	overrides := DefaultOverrides()
 
 	mux.Handle(basePath+"/", http.StripPrefix(basePath, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_path := path.Clean(r.URL.Path)[1:]
+
+		// A file in the override folder wins over the built-in one. It is
+		// revalidated on every load, so edits show up on a reload.
+		if file, ok := overrides.File(_path); ok {
+			w.Header().Set("Cache-Control", "no-cache")
+			http.ServeFile(w, r, file)
+			return
+		}
 
 		// Rewrite non-existing paths to index.html
 		if _, err := fs.Stat(distFs, _path); err != nil {
 			index, _ := fs.ReadFile(distFs, "index.html")
 			html := string(index)
 
-			// Set base path for the UI
+			// Add custom.css / custom.js, then set the base path for the UI
+			html = overrides.InjectHead(html)
 			html = strings.ReplaceAll(html, "%BASE_PATH%", basePath)
 			html = addBasePath(html, basePath)
 

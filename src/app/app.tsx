@@ -5,6 +5,7 @@ import { useState } from "react";
 import ThemeProvider from "@/components/containers/theme-provider";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
 import Toasts from "@/components/containers/toasts";
+import BrandingTitle from "@/components/containers/branding-title";
 import "./styles.css";
 
 const App = () => {
@@ -14,6 +15,7 @@ const App = () => {
     <PageContextProvider>
       <QueryClientProvider client={queryClient}>
         <Router />
+        <BrandingTitle />
       </QueryClientProvider>
       <Toasts />
       <ConfirmDialog />

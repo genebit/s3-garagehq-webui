@@ -57,12 +57,14 @@ const MainLayout = () => {
 
   return (
     <div
+      data-app-shell
       className="dot-canvas relative flex h-screen max-h-dvh flex-col overflow-hidden text-fg"
       style={{ "--sidebar-w": collapsed ? "3.25rem" : "14rem" } as React.CSSProperties}
     >
       {/* Desktop top bar and sidebar */}
       <DesktopTopBar collapsed={collapsed} />
       <aside
+        data-sidebar
         aria-label="Sidebar"
         className="float-panel fixed bottom-2 left-2 top-16 z-30 hidden w-[var(--sidebar-w)] overflow-hidden bg-sidebar transition-[width] duration-200 ease-ui-out lg:block"
       >
@@ -93,7 +95,7 @@ const MainLayout = () => {
         </div>
       ) : null}
 
-      <main className="min-h-0 flex-1 overflow-y-auto lg:ml-[calc(var(--sidebar-w)+1rem)] lg:pt-16 lg:transition-[margin] lg:duration-200">
+      <main data-page-content className="min-h-0 flex-1 overflow-y-auto lg:ml-[calc(var(--sidebar-w)+1rem)] lg:pt-16 lg:transition-[margin] lg:duration-200">
         <div className="px-4 pb-10 pt-5 sm:px-6 lg:pl-2 lg:pr-4 lg:pt-1">
           <PageTitle />
           <Suspense>
@@ -170,7 +172,7 @@ const DesktopTopBar = ({ collapsed }: { collapsed: boolean }) => {
   const { nested } = useCrumbs();
 
   return (
-    <header className="pointer-events-none fixed inset-x-2 top-2 z-40 hidden h-12 items-stretch gap-2 lg:flex">
+    <header data-topbar className="pointer-events-none fixed inset-x-2 top-2 z-40 hidden h-12 items-stretch gap-2 lg:flex">
       <div className="float-panel pointer-events-auto flex min-w-0 max-w-[calc(100%-12rem)] items-stretch">
         <div
           className={cn(

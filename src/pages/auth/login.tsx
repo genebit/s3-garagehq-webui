@@ -5,12 +5,13 @@ import { useLogin } from "./hooks";
 import { useAuth } from "@/hooks/useAuth";
 import { API_URL } from "@/lib/api";
 import { forwardRef, InputHTMLAttributes, useEffect, useId, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useOutletContext, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Eye, EyeOff } from "lucide-react";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AuthOutletContext } from "@/components/layouts/auth-layout";
+import AuthFrame from "./auth-frame";
 import { cn } from "@/lib/utils";
 
 export default function LoginPage() {
@@ -24,6 +25,7 @@ export default function LoginPage() {
   });
   const login = useLogin();
   const auth = useAuth();
+  const { branding, branded } = useOutletContext<AuthOutletContext>();
   const [searchParams] = useSearchParams();
 
   useEffect(() => {
@@ -33,62 +35,72 @@ export default function LoginPage() {
     }
   }, [searchParams]);
 
+  const google = auth.googleEnabled ? (
+    <Button
+      type="button"
+      variant="secondary"
+      className="w-full"
+      onClick={() => {
+        window.location.href = `${API_URL}/v1/auth/google/login`;
+      }}
+    >
+      <GoogleIcon />
+      Sign in with Google
+    </Button>
+  ) : null;
+
+  const divider = (label: string) => (
+    <div className="flex items-center gap-3 text-2xs font-medium uppercase tracking-wider text-fg-faint">
+      <div className="h-px flex-1 bg-divider" />
+      {label}
+      <div className="h-px flex-1 bg-divider" />
+    </div>
+  );
+
   return (
     <form onSubmit={handleSubmit((v) => login.mutate(v))}>
-      <Card>
-        <CardHeader className="block">
-          <CardTitle className="text-sm text-fg">Sign in</CardTitle>
-          <CardDescription className="text-13">
-            Manage buckets, keys, and cluster health.
-          </CardDescription>
-        </CardHeader>
+      <AuthFrame
+        title={branding?.signInTitle || "Sign in"}
+        subtitle={branding?.signInSubtitle || "Manage buckets, keys, and cluster health."}
+        notice={branding?.notice}
+      >
+        {/* Next to a brand panel, the password form leads and Google follows. */}
+        {google && !branded ? (
+          <>
+            {google}
+            {divider("or")}
+          </>
+        ) : null}
 
-        <CardContent className="flex flex-col gap-4 p-5">
-          {auth.googleEnabled ? (
-            <>
-              <Button
-                type="button"
-                variant="secondary"
-                className="w-full"
-                onClick={() => {
-                  window.location.href = `${API_URL}/v1/auth/google/login`;
-                }}
-              >
-                <GoogleIcon />
-                Sign in with Google
-              </Button>
+        <Field
+          label="Username"
+          error={errors.username?.message}
+          type="text"
+          placeholder="Enter your username"
+          autoComplete="username"
+          {...register("username")}
+        />
 
-              <div className="flex items-center gap-3 text-2xs font-medium uppercase tracking-wider text-fg-faint">
-                <div className="h-px flex-1 bg-divider" />
-                or
-                <div className="h-px flex-1 bg-divider" />
-              </div>
-            </>
-          ) : null}
+        <Field
+          label="Password"
+          error={errors.password?.message}
+          type="password"
+          placeholder="••••••••"
+          autoComplete="current-password"
+          {...register("password")}
+        />
 
-          <Field
-            label="Username"
-            error={errors.username?.message}
-            type="text"
-            placeholder="Enter your username"
-            autoComplete="username"
-            {...register("username")}
-          />
+        <Button type="submit" variant="default" className="mt-1 w-full" loading={login.isPending}>
+          {login.isPending ? "Signing in..." : "Sign In"}
+        </Button>
 
-          <Field
-            label="Password"
-            error={errors.password?.message}
-            type="password"
-            placeholder="••••••••"
-            autoComplete="current-password"
-            {...register("password")}
-          />
-
-          <Button type="submit" variant="default" className="mt-1 w-full" loading={login.isPending}>
-            {login.isPending ? "Signing in..." : "Sign In"}
-          </Button>
-        </CardContent>
-      </Card>
+        {google && branded ? (
+          <>
+            {divider("or continue with")}
+            {google}
+          </>
+        ) : null}
+      </AuthFrame>
     </form>
   );
 }

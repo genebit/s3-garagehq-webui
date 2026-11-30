@@ -16,6 +16,9 @@ func HandleApiRouter() *http.ServeMux {
 	mux.HandleFunc("POST /auth/change-password", auth.ChangePassword)
 	mux.HandleFunc("GET /auth/status", auth.GetStatus)
 
+	// The sign-in page's customization (branding.json), public like the above.
+	mux.HandleFunc("GET /branding", GetBranding)
+
 	google := &Google{}
 	mux.HandleFunc("GET /v1/auth/google/login", google.Login)
 	mux.HandleFunc("GET /v1/auth/google/callback", google.Callback)

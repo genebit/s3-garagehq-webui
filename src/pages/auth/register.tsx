@@ -1,11 +1,5 @@
 import Button from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import AuthFrame from "./auth-frame";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { registerSchema, RegisterSchema } from "./schema";
@@ -23,49 +17,42 @@ export default function RegisterPage() {
     <form
       onSubmit={form.handleSubmit((v) => register.mutate(v))}
     >
-      <Card>
-        <CardHeader className="block">
-          <CardTitle className="text-sm text-fg">Create owner account</CardTitle>
-          <CardDescription className="text-13">
-            No users exist yet. Set up the first account, which will have full
-            owner access.
-          </CardDescription>
-        </CardHeader>
+      <AuthFrame
+        title="Create owner account"
+        subtitle="No users exist yet. Set up the first account, which will have full owner access."
+      >
+        <InputField
+          form={form}
+          name="username"
+          title="Username"
+          placeholder="Choose a username"
+        />
 
-        <CardContent className="flex flex-col gap-4 p-5">
-          <InputField
-            form={form}
-            name="username"
-            title="Username"
-            placeholder="Choose a username"
-          />
+        <InputField
+          form={form}
+          name="password"
+          title="Password"
+          type="password"
+          placeholder="Choose a password"
+        />
 
-          <InputField
-            form={form}
-            name="password"
-            title="Password"
-            type="password"
-            placeholder="Choose a password"
-          />
+        <InputField
+          form={form}
+          name="confirmPassword"
+          title="Confirm Password"
+          type="password"
+          placeholder="Re-enter your password"
+        />
 
-          <InputField
-            form={form}
-            name="confirmPassword"
-            title="Confirm Password"
-            type="password"
-            placeholder="Re-enter your password"
-          />
-
-          <Button
-            type="submit"
-            variant="default"
-            className="mt-2 w-full"
-            loading={register.isPending}
-          >
-            Create account
-          </Button>
-        </CardContent>
-      </Card>
+        <Button
+          type="submit"
+          variant="default"
+          className="mt-2 w-full"
+          loading={register.isPending}
+        >
+          Create account
+        </Button>
+      </AuthFrame>
     </form>
   );
 }

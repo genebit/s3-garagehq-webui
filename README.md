@@ -234,6 +234,7 @@ Configurable envs:
 | `GOOGLE_ALLOWED_DOMAINS` | `gbox.adnu.edu.ph,adnu.edu.ph` | Comma-separated hosted-domain allowlist for Google sign-in. |
 | `TRASH_RETENTION` | `30` | How long deleted items stay in the recycle bin: a number of days, or a duration such as `72h`. |
 | `TRASH_SWEEP_INTERVAL` | `1h` | How often expired recycle bin items are deleted permanently. |
+| `UI_OVERRIDE_PATH` | `/data/ui` | Folder of UI customizations: `branding.json`, `custom.css`, `custom.js` and replacement files — see [Customizing the sign-in page and UI](#customizing-the-sign-in-page-and-ui). |
 
 `USERS_PATH`, `LOGS_PATH`, and `TMPDIR` all default under `/data`, so make sure that directory is a
 writable, persistent volume (see the `webui-data` volume in the Docker Compose example above).
@@ -383,6 +384,78 @@ agent, acting user/role, and action-specific fields like the bucket/key involved
 Logs are persisted to `LOGS_PATH` (default `/data/logs/app.log`) on the `webui-data` volume, so
 history survives restarts.
 
+### Customizing the sign-in page and UI
+
+The UI is built into the image, but you can change its look without rebuilding by mounting a folder
+at `/data/ui` (or wherever `UI_OVERRIDE_PATH` points). Changes show on the next page load; no
+restart is needed. Without the folder, everything looks as shipped.
+
+```yml
+services:
+  webui:
+    volumes:
+      - webui-data:/data
+      - ./branding:/data/ui:ro
+```
+
+What the folder can hold:
+
+| File | Effect |
+| --- | --- |
+| `branding.json` | Configures the sign-in page (below). |
+| `custom.css` | Added to every page, after the app's own styles. |
+| `custom.js` | Added to every page, deferred. |
+| Any built-in file, e.g. `favicon.ico`, `site.webmanifest` | Replaces it. `index.html` can't be replaced. |
+| Anything else, e.g. `seal.png` | Served at its path (`/seal.png`), for use in `branding.json` or your CSS. |
+
+Paths can't leave the folder and dotfiles are never served.
+
+**`branding.json`.** Every field is optional. Setting `title`, `organization`, `description` or
+`logo` turns the sign-in page into a split layout with your brand panel on the left. Text is shown
+as plain text. Invalid values are ignored and logged, and an unreadable file falls back to the
+default look.
+
+```json
+{
+  "title": "Build Server",
+  "organization": "Ateneo de Naga University",
+  "description": "Internal application hosting and deployment for university systems.",
+  "logo": "seal.png",
+  "panelColor": "#14205a",
+  "panelImage": "seal-watermark.png",
+  "panelNote": "Accounts are issued by the MIS office.",
+  "panelNoteLogo": "mis.png",
+  "signInTitle": "Sign in",
+  "signInSubtitle": "Use your ADNU account to reach the build server.",
+  "notice": "Self-registration is disabled. Contact the MIS office to have an account created for you.",
+  "footer": "Ateneo de Naga University · Build Server",
+  "accent": "#2b3a8c",
+  "theme": "light"
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `title` | Brand panel heading and the browser tab title. |
+| `organization` | Small uppercase line above the title. |
+| `description` | Paragraph under the title. |
+| `logo`, `panelImage`, `panelNoteLogo` | A file in the folder or an `https://` URL. `panelImage` is a faint image in the panel's corner. |
+| `panelColor` | Panel background; its text turns light or dark to match. |
+| `panelNote` | Line at the bottom of the panel. |
+| `signInTitle`, `signInSubtitle` | Heading and line above the form. |
+| `notice` | Text below the form, e.g. how to get an account. |
+| `footer` | Small line at the very bottom. |
+| `accent` | Color of the Sign In button. |
+| `theme` | `"light"` or `"dark"` forces the sign-in page's theme. |
+
+Colors are hex or `rgb()` / `hsl()` / `oklch()` values. **For `custom.css`**, the sign-in page has
+stable hooks: `[data-login-page]` (with `data-login-layout="card"` or `"split"`),
+`[data-login-brand-panel]`, `[data-login-logo]`, `[data-login-organization]`, `[data-login-title]`,
+`[data-login-description]`, `[data-login-panel-note]`, `[data-login-form-panel]`, `[data-login-card]`,
+`[data-login-form]`, `[data-login-heading]`, `[data-login-subtitle]`, `[data-login-notice]` and
+`[data-login-footer]`; the app has `[data-app-shell]`, `[data-topbar]`, `[data-sidebar]` and
+`[data-page-content]`. Other class names can change between versions.
+
 ### Running
 
 Once your instance of Garage Web UI is started, you can open the web UI at http://your-ip:3909. You can place it behind a reverse proxy to secure it with SSL.
@@ -490,7 +563,9 @@ Garage. They expect an owner account `owner` / `e2e-password` (override with
 `E2E_USER_OWNER_USERNAME` and `E2E_USER_OWNER_PASSWORD`) and a bucket with the alias `e2e`
 (`E2E_BUCKET`) that has a key with read and write access; set `APP_URL` if the UI isn't on
 `http://127.0.0.1:13909`. Install the browsers once with `pnpm exec e2e-web install chromium
-firefox`. Each test works in its own folder and removes it afterwards.
+firefox`. Each test works in its own folder and removes it afterwards. The branding tests also need
+`E2E_UI_OVERRIDE_PATH` set to the server's `UI_OVERRIDE_PATH`, so they only run against a server on
+the same machine; otherwise they are skipped.
 
 ### Releases
 

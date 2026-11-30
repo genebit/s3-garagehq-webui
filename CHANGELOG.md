@@ -9,6 +9,13 @@ update, so write them for the people using it.
 
 ## [Unreleased]
 
+### Added
+
+- Customize the look without rebuilding the image: mount a folder at
+  `/data/ui` with a `branding.json` (your organization's panel, texts, logo
+  and accent on the sign-in page), `custom.css`, `custom.js`, or files that
+  replace built-in ones such as the favicon.
+
 ### Changed
 
 - A new monochrome look, modelled on Coolify's design language: a dotted
