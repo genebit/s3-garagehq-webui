@@ -18,6 +18,7 @@ import { useBrowseContext } from "./browse-context";
 import { keyName, objectPath, PreviewKind, previewKind } from "./browse-utils";
 import FileTypeIcon from "./file-type-icon";
 import { useObjectInfo, useTextPreview } from "./hooks";
+import PdfPreview from "./pdf-preview";
 import { shareDialog } from "./share-dialog";
 
 type Props = {
@@ -211,7 +212,7 @@ const PreviewContent = ({ kind, url, name, etag }: PreviewContentProps) => {
         <audio src={url} controls className="w-full" onError={() => setFailed(true)} />
       );
     case "pdf":
-      return <iframe src={url} title={name} className="h-full w-full rounded border bg-white" />;
+      return <PdfPreview url={url} name={name} onError={() => setFailed(true)} />;
     case "text":
       if (text.isLoading) {
         return <Loader2 size={24} className="animate-spin text-muted-foreground" />;
