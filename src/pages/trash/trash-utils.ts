@@ -20,3 +20,30 @@ export const originalFolder = (key: string) => {
   const trimmed = key.endsWith("/") ? key.slice(0, -1) : key;
   return "/" + trimmed.slice(0, trimmed.lastIndexOf("/") + 1);
 };
+
+/** Key of an item across buckets: ids are unique per bucket. */
+export const trashKey = (item: { bucket: string; id: string }) => `${item.bucket}/${item.id}`;
+
+const items = (n: number) => `${n.toLocaleString()} item${n === 1 ? "" : "s"}`;
+
+/** The message after a bulk restore or delete: what worked, what didn't and
+ * why (each distinct reason once). `kind` is "success" when nothing failed. */
+export const bulkOutcome = (
+  action: "restore" | "delete",
+  results: { ok: boolean; error?: string }[]
+) => {
+  const done = results.filter((r) => r.ok).length;
+  const failed = results.length - done;
+  const verb = action === "restore" ? "Restored" : "Permanently deleted";
+  const failVerb = action === "restore" ? "restored" : "deleted";
+  const reasons = [...new Set(results.filter((r) => !r.ok).map((r) => r.error))].join("; ");
+
+  if (!failed) return { kind: "success" as const, title: `${verb} ${items(done)}` };
+  return {
+    kind: "error" as const,
+    title: done
+      ? `${verb} ${items(done)}, but ${items(failed)} couldn't be ${failVerb}`
+      : `Couldn't ${action === "restore" ? "restore" : "delete"} ${items(failed)}`,
+    description: reasons,
+  };
+};

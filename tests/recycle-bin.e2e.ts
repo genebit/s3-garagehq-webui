@@ -128,7 +128,7 @@ describe('recycle bin', { session: 'owner' }, () => {
     await api.del(`/browse/${BUCKET}/${encodeKey(folder.prefix + 'a.txt')}`);
     await app.open('/recycle-bin');
 
-    await screen.getByRole('button', 'Delete a.txt permanently').tap();
+    await screen.getByRole('row', 'a.txt').filter({ hasText: folder.prefix }).getByRole('button', 'Delete a.txt permanently').tap();
     await screen.getByRole('dialog').getByRole('button', 'Delete permanently').tap();
     await screen.getByText('Permanently deleted "a.txt"').waitFor();
 
@@ -185,5 +185,82 @@ describe('recycle bin', { session: 'owner' }, () => {
 
     await expect(browser).toHaveURL('/recycle-bin');
     await expect(screen.getByRole('row', 'a.txt').filter({ hasText: folder.prefix })).toBeVisible();
+  });
+
+  describe('bulk actions', () => {
+    /** Puts files in the test folder and moves them to the recycle bin. */
+    const trash = async (api: Parameters<Parameters<typeof test>[1]>[0]['api'], folder: { prefix: string; put: (n: string, c?: string) => Promise<void> }, names: string[]) => {
+      for (const name of names) {
+        await folder.put(name, `content of ${name}`);
+        await api.del(`/browse/${BUCKET}/${encodeKey(folder.prefix + name)}`);
+      }
+    };
+
+    test('selects every shown item with select all', async ({ app, screen, api, folder }) => {
+      await trash(api, folder, ['a.txt', 'b.txt', 'c.txt']);
+      await app.open('/recycle-bin');
+      await screen.getByLabel('Search deleted items').fill(folder.prefix);
+      await expect(screen.getByRole('row').filter({ hasText: folder.prefix })).toHaveCount(3);
+
+      await screen.getByRole('checkbox', 'Select all').tap();
+
+      await expect(screen.getByText('3 selected')).toBeVisible();
+    });
+
+    test('selects a range with shift-click', async ({ app, screen, api, folder }) => {
+      await trash(api, folder, ['a.txt', 'b.txt', 'c.txt', 'd.txt']);
+      await app.open('/recycle-bin');
+      await screen.getByLabel('Search deleted items').fill(folder.prefix);
+      await screen.getByRole('columnheader', 'Name').getByRole('button').tap();
+      await screen.getByRole('checkbox', 'Select a.txt').tap();
+
+      await screen.getByRole('checkbox', 'Select c.txt').tap({ modifiers: ['Shift'] });
+
+      await expect(screen.getByText('3 selected')).toBeVisible();
+      await expect(screen.getByRole('checkbox', 'Select d.txt')).not.toBeChecked();
+    });
+
+    test('restores the selected items', async ({ app, screen, api, folder }) => {
+      await trash(api, folder, ['a.txt', 'b.txt']);
+      await app.open('/recycle-bin');
+      await screen.getByLabel('Search deleted items').fill(folder.prefix);
+      await screen.getByRole('checkbox', 'Select all').tap();
+
+      await screen.getByRole('toolbar', 'Selected items').getByRole('button', 'Restore').tap();
+
+      await expect(screen.getByText('Restored 2 items')).toBeVisible();
+      await expect(screen.getByRole('row').filter({ hasText: folder.prefix })).toHaveCount(0);
+      const res = await api.get(`/browse/${BUCKET}?prefix=${encodeKey(folder.prefix)}`);
+      expect((await res.json<Listing>()).objects.map((o) => o.objectKey)).toEqual(['a.txt', 'b.txt']);
+    });
+
+    test('deletes the selected items permanently', async ({ app, screen, api, folder }) => {
+      await trash(api, folder, ['a.txt', 'b.txt']);
+      await app.open('/recycle-bin');
+      await screen.getByLabel('Search deleted items').fill(folder.prefix);
+      await screen.getByRole('checkbox', 'Select all').tap();
+
+      await screen.getByRole('toolbar', 'Selected items').getByRole('button', 'Delete permanently').tap();
+      await screen.getByRole('dialog').getByRole('button', 'Delete permanently').tap();
+
+      await expect(screen.getByText('Permanently deleted 2 items')).toBeVisible();
+      const bin = await (await api.get('/trash')).json<Bin>();
+      expect(bin.items.filter((i) => i.key.startsWith(folder.prefix))).toEqual([]);
+    });
+
+    test('restores what it can and names what it could not', async ({ app, screen, api, folder }) => {
+      await trash(api, folder, ['a.txt', 'b.txt']);
+      await folder.put('b.txt', 'new b'); // now blocks restoring the deleted b.txt
+      await app.open('/recycle-bin');
+      await screen.getByLabel('Search deleted items').fill(folder.prefix);
+      await screen.getByRole('checkbox', 'Select all').tap();
+
+      await screen.getByRole('toolbar', 'Selected items').getByRole('button', 'Restore').tap();
+
+      await expect(screen.getByText("Restored 1 item, but 1 item couldn't be restored")).toBeVisible();
+      await expect(screen.getByText(/b\.txt already exists/)).toBeVisible();
+      await expect(screen.getByText('1 selected')).toBeVisible();
+      await expect(screen.getByRole('row', 'b.txt').filter({ hasText: folder.prefix })).toBeVisible();
+    });
   });
 });

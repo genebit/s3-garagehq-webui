@@ -47,3 +47,30 @@ export const useEmptyTrash = () => {
     onSettled: invalidate,
   });
 };
+
+export type BulkResult = { item: TrashItem; ok: boolean; error?: string };
+
+/** Restores or permanently deletes several items, each on its own, so one
+ * failure (say, a restore blocked by a file in its place) doesn't stop the
+ * others. Resolves with every item's outcome. */
+export const useBulkTrash = () => {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: async ({ action, items }: { action: "restore" | "delete"; items: TrashItem[] }) => {
+      const results = await Promise.allSettled(
+        items.map((item) =>
+          action === "restore"
+            ? api.post(`${trashPath(item.bucket, item.id)}/restore`)
+            : api.delete(trashPath(item.bucket, item.id))
+        )
+      );
+      return results.map(
+        (res, i): BulkResult =>
+          res.status === "fulfilled"
+            ? { item: items[i], ok: true }
+            : { item: items[i], ok: false, error: (res.reason as Error)?.message || "Unknown error" }
+      );
+    },
+    onSettled: invalidate,
+  });
+};

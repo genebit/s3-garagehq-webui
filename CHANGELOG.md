@@ -15,6 +15,9 @@ update, so write them for the people using it.
   `/data/ui` with a `branding.json` (your organization's panel, texts, logo
   and accent on the sign-in page), `custom.css`, `custom.js`, or files that
   replace built-in ones such as the favicon.
+- Select several items in the Recycle Bin (checkboxes, select all, shift-click)
+  to restore them or delete them permanently at once; items that can't be
+  restored are named and the rest still are.
 
 ### Changed
 

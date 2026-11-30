@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CircleXIcon, Folder, Loader2, RotateCcw, Trash, Trash2 } from "lucide-react";
+import { CircleXIcon, Folder, Loader2, RotateCcw, Trash, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import Page from "@/context/page-context";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
+import Checkbox from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -20,9 +21,9 @@ import { useTableSort } from "@/hooks/useTableSort";
 import { confirmDialog } from "@/lib/confirm";
 import { cn, dayjs, handleError, readableBytes } from "@/lib/utils";
 import FileTypeIcon from "@/pages/buckets/manage/browse/file-type-icon";
-import { keyName } from "@/pages/buckets/manage/browse/browse-utils";
-import { useDeleteTrashItem, useEmptyTrash, useRestoreTrashItem, useTrash } from "./hooks";
-import { formatRetention, originalFolder } from "./trash-utils";
+import { keyName, selectRange } from "@/pages/buckets/manage/browse/browse-utils";
+import { useBulkTrash, useDeleteTrashItem, useEmptyTrash, useRestoreTrashItem, useTrash } from "./hooks";
+import { bulkOutcome, formatRetention, originalFolder, trashKey } from "./trash-utils";
 import { TrashItem } from "./types";
 
 const ALL_BUCKETS = "";
@@ -37,6 +38,10 @@ const TrashPage = () => {
   const restore = useRestoreTrashItem();
   const remove = useDeleteTrashItem();
   const empty = useEmptyTrash();
+  const bulk = useBulkTrash();
+  const [selected, setSelected] = useState<string[]>([]);
+  // Last checkbox clicked; shift-clicking another selects the rows between.
+  const anchorRef = useRef<string | null>(null);
 
   const items = data?.items;
   const buckets = useMemo(() => [...(data?.buckets || [])].sort(), [data?.buckets]);
@@ -57,6 +62,67 @@ const TrashPage = () => {
     deleted: (i) => new Date(i.deletedAt),
     expires: (i) => new Date(i.expiresAt),
   });
+
+  // Selection only ever covers rows that are shown: items that left the bin
+  // or are hidden by the search or bucket filter drop out of it.
+  const visibleKeys = useMemo(() => sorted.map(trashKey), [sorted]);
+  useEffect(() => {
+    setSelected((sel) => {
+      const next = sel.filter((k) => visibleKeys.includes(k));
+      return next.length === sel.length ? sel : next;
+    });
+  }, [visibleKeys]);
+  const selectedItems = sorted.filter((item) => selected.includes(trashKey(item)));
+  const allSelected = visibleKeys.length > 0 && selectedItems.length === visibleKeys.length;
+
+  const toggleAll = () => {
+    anchorRef.current = null;
+    setSelected(allSelected ? [] : visibleKeys);
+  };
+
+  const onCheckboxClick = (key: string, e: React.MouseEvent) => {
+    const checked = !selected.includes(key);
+    const anchor = anchorRef.current;
+    anchorRef.current = key;
+    if (e.shiftKey && anchor && anchor !== key) {
+      setSelected(selectRange(visibleKeys, selected, anchor, key, checked).selected);
+      return;
+    }
+    setSelected(checked ? [...selected, key] : selected.filter((k) => k !== key));
+  };
+
+  const runBulk = async (action: "restore" | "delete") => {
+    const targets = selectedItems;
+    if (!targets.length) return;
+    if (action === "delete") {
+      const folders = targets.filter((t) => t.isDir).length;
+      const ok = await confirmDialog({
+        title: `Delete ${targets.length === 1 ? `"${keyName(targets[0].key)}"` : `${targets.length} items`} permanently?`,
+        description: `${
+          folders ? `This includes ${folders} folder${folders === 1 ? "" : "s"} and everything in ${folders === 1 ? "it" : "them"}. ` : ""
+        }They will be deleted for good. This can't be undone.`,
+        confirmText: "Delete permanently",
+        destructive: true,
+      });
+      if (!ok) return;
+    }
+
+    let results;
+    try {
+      results = await bulk.mutateAsync({ action, items: targets });
+    } catch (err) {
+      handleError(err);
+      return;
+    }
+    const done = results.filter((r) => r.ok).map((r) => trashKey(r.item));
+    setSelected((sel) => sel.filter((k) => !done.includes(k)));
+    const outcome = bulkOutcome(action, results);
+    if (outcome.kind === "success") {
+      toast.success(outcome.title);
+    } else {
+      toast.error(outcome.title, { description: outcome.description, duration: 10000 });
+    }
+  };
 
   const retention = formatRetention(data?.retentionSeconds ?? 30 * 86400);
 
@@ -174,9 +240,55 @@ const TrashPage = () => {
             </Alert>
           ) : (
             <div className="w-full overflow-x-auto">
+              {selectedItems.length ? (
+                <div
+                  role="toolbar"
+                  aria-label="Selected items"
+                  className="flex flex-row flex-wrap items-center gap-2 border-b border-divider bg-black/[0.02] px-3 py-2 dark:bg-white/[0.02]"
+                >
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    icon={X}
+                    aria-label="Clear selection"
+                    onClick={() => setSelected([])}
+                    className="h-7 w-7"
+                  />
+                  <p className="flex-1 text-13 font-medium">{selectedItems.length} selected</p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    icon={RotateCcw}
+                    loading={bulk.isPending && bulk.variables?.action === "restore"}
+                    disabled={bulk.isPending}
+                    onClick={() => runBulk("restore")}
+                  >
+                    Restore
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    icon={Trash}
+                    loading={bulk.isPending && bulk.variables?.action === "delete"}
+                    disabled={bulk.isPending}
+                    onClick={() => runBulk("delete")}
+                  >
+                    Delete permanently
+                  </Button>
+                </div>
+              ) : null}
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-10">
+                      <Checkbox
+                        aria-label="Select all"
+                        className="align-middle"
+                        disabled={!visibleKeys.length}
+                        checked={allSelected ? true : selectedItems.length ? "indeterminate" : false}
+                        onCheckedChange={toggleAll}
+                      />
+                    </TableHead>
                     <SortableTableHead sortKey="name" sort={sort} onSort={toggle}>
                       Name
                     </SortableTableHead>
@@ -199,7 +311,7 @@ const TrashPage = () => {
                 <TableBody>
                   {isLoading ? (
                     <TableRow>
-                      <TableCell colSpan={6}>
+                      <TableCell colSpan={7}>
                         <div className="flex h-40 items-center justify-center">
                           <Loader2 size={24} className="animate-spin text-muted-foreground" />
                         </div>
@@ -207,7 +319,7 @@ const TrashPage = () => {
                     </TableRow>
                   ) : !sorted.length ? (
                     <TableRow>
-                      <TableCell colSpan={6} className="py-16 text-center text-muted-foreground">
+                      <TableCell colSpan={7} className="py-16 text-center text-muted-foreground">
                         {items?.length ? "No deleted items match." : "The recycle bin is empty."}
                       </TableCell>
                     </TableRow>
@@ -217,9 +329,12 @@ const TrashPage = () => {
                     <TrashRow
                       key={`${item.bucket}/${item.id}`}
                       item={item}
+                      selected={selected.includes(trashKey(item))}
+                      onCheckboxClick={(e) => onCheckboxClick(trashKey(item), e)}
                       busy={
                         (restore.isPending && restore.variables?.id === item.id) ||
-                        (remove.isPending && remove.variables?.id === item.id)
+                        (remove.isPending && remove.variables?.id === item.id) ||
+                        (bulk.isPending && !!bulk.variables?.items.some((t) => t.id === item.id))
                       }
                       onRestore={() => onRestore(item)}
                       onDelete={() => onDelete(item)}
@@ -237,18 +352,30 @@ const TrashPage = () => {
 
 type TrashRowProps = {
   item: TrashItem;
+  selected: boolean;
+  onCheckboxClick: (e: React.MouseEvent) => void;
   busy: boolean;
   onRestore: () => void;
   onDelete: () => void;
 };
 
-const TrashRow = ({ item, busy, onRestore, onDelete }: TrashRowProps) => {
+const TrashRow = ({ item, selected, onCheckboxClick, busy, onRestore, onDelete }: TrashRowProps) => {
   const name = keyName(item.key);
   const expires = dayjs(item.expiresAt);
   const soon = expires.diff(dayjs()) < SOON_MS;
 
   return (
-    <TableRow aria-label={name}>
+    <TableRow aria-label={name} data-state={selected ? "selected" : undefined}>
+      <TableCell className="w-10">
+        <Checkbox
+          aria-label={`Select ${name}`}
+          className="align-middle"
+          checked={selected}
+          // Shift-click would otherwise select text across rows.
+          onMouseDown={(e) => e.shiftKey && e.preventDefault()}
+          onClick={onCheckboxClick}
+        />
+      </TableCell>
       <TableCell>
         <span className="flex items-center gap-2 font-medium">
           {item.isDir ? (
