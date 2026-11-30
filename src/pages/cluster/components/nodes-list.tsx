@@ -43,6 +43,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { confirmDialog } from "@/lib/confirm";
+import SortableTableHead from "@/components/ui/sortable-table-head";
+import { useTableSort } from "@/hooks/useTableSort";
 
 type NodeListProps = {
   nodes: Node[];
@@ -108,6 +110,16 @@ const NodesList = ({ nodes }: NodeListProps) => {
         };
       });
   }, [nodes, data, filter]);
+
+  const { sort, sorted, toggle } = useTableSort(items, {
+    id: (item) => item.id,
+    hostname: (item) => item.hostname,
+    zone: (item) => item.role?.zone,
+    // Gateways (no capacity) sort below every storage node.
+    capacity: (item) => item.role?.capacity ?? null,
+    // Active, then draining, then inactive.
+    status: (item) => (item.draining ? 1 : item.isUp ? 0 : 2),
+  });
 
   const onAssign = (node: Node) => {
     assignNodeDialog.open({
@@ -225,17 +237,27 @@ const NodesList = ({ nodes }: NodeListProps) => {
           <TableHeader>
             <TableRow>
               <TableHead>#</TableHead>
-              <TableHead>ID</TableHead>
-              <TableHead>Hostname</TableHead>
-              <TableHead>Zone</TableHead>
-              <TableHead>Capacity</TableHead>
-              <TableHead>Status</TableHead>
+              <SortableTableHead sortKey="id" sort={sort} onSort={toggle}>
+                ID
+              </SortableTableHead>
+              <SortableTableHead sortKey="hostname" sort={sort} onSort={toggle}>
+                Hostname
+              </SortableTableHead>
+              <SortableTableHead sortKey="zone" sort={sort} onSort={toggle}>
+                Zone
+              </SortableTableHead>
+              <SortableTableHead sortKey="capacity" sort={sort} onSort={toggle}>
+                Capacity
+              </SortableTableHead>
+              <SortableTableHead sortKey="status" sort={sort} onSort={toggle}>
+                Status
+              </SortableTableHead>
               <TableHead />
             </TableRow>
           </TableHeader>
 
           <TableBody>
-            {items.map((item, idx) => (
+            {sorted.map((item, idx) => (
               <TableRow
                 key={item.id}
                 className={cn(

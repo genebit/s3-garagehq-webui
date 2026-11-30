@@ -17,6 +17,8 @@ import { toast } from "sonner";
 import { handleError } from "@/lib/utils";
 import { useBucketContext } from "../context";
 import { confirmDialog } from "@/lib/confirm";
+import SortableTableHead from "@/components/ui/sortable-table-head";
+import { useTableSort } from "@/hooks/useTableSort";
 
 const PermissionsTab = () => {
   const { bucket, refetch } = useBucketContext();
@@ -37,6 +39,15 @@ const PermissionsTab = () => {
         key.permissions.owner !== false
     );
   }, [bucket?.keys]);
+
+  const { sort, sorted, toggle } = useTableSort(keys, {
+    key: (key) => key.name || key.accessKeyId,
+    aliases: (key) => key.bucketLocalAliases?.join(", "),
+    // Granted permissions first when ascending.
+    read: (key) => !key.permissions?.read,
+    write: (key) => !key.permissions?.write,
+    owner: (key) => !key.permissions?.owner,
+  });
 
   const onRemove = async (id: string) => {
     const ok = await confirmDialog({
@@ -67,17 +78,27 @@ const PermissionsTab = () => {
             <TableHeader>
               <TableRow>
                 <TableHead>#</TableHead>
-                <TableHead>Key</TableHead>
-                <TableHead>Aliases</TableHead>
-                <TableHead>Read</TableHead>
-                <TableHead>Write</TableHead>
-                <TableHead>Owner</TableHead>
+                <SortableTableHead sortKey="key" sort={sort} onSort={toggle}>
+                  Key
+                </SortableTableHead>
+                <SortableTableHead sortKey="aliases" sort={sort} onSort={toggle}>
+                  Aliases
+                </SortableTableHead>
+                <SortableTableHead sortKey="read" sort={sort} onSort={toggle}>
+                  Read
+                </SortableTableHead>
+                <SortableTableHead sortKey="write" sort={sort} onSort={toggle}>
+                  Write
+                </SortableTableHead>
+                <SortableTableHead sortKey="owner" sort={sort} onSort={toggle}>
+                  Owner
+                </SortableTableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
 
             <TableBody>
-              {keys?.map((key, idx) => (
+              {sorted.map((key, idx) => (
                 <TableRow key={key.accessKeyId}>
                   <TableCell>{idx + 1}</TableCell>
                   <TableCell>

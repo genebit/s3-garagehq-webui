@@ -14,6 +14,8 @@ import { useMemo, useState, useCallback } from "react";
 import { copyToClipboard, handleError } from "@/lib/utils";
 import api from "@/lib/api";
 import { useBuckets } from "@/pages/buckets/hooks";
+import SortableTableHead from "@/components/ui/sortable-table-head";
+import { useTableSort } from "@/hooks/useTableSort";
 
 type DevKey = {
   id: string;
@@ -51,6 +53,12 @@ const DeveloperKeys = () => {
     return Array.from(map.values());
   }, [buckets]);
 
+  const { sort, sorted, toggle } = useTableSort(keys, {
+    name: (key) => key.name,
+    id: (key) => key.id,
+    access: (key) => key.buckets.map((b) => b.alias).join(", "),
+  });
+
   const fetchSecretKey = useCallback(async (id: string) => {
     try {
       const result = await api.get("/v2/GetKeyInfo", {
@@ -78,15 +86,21 @@ const DeveloperKeys = () => {
             <TableHeader>
               <TableRow>
                 <TableHead>#</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Key ID</TableHead>
+                <SortableTableHead sortKey="name" sort={sort} onSort={toggle}>
+                  Name
+                </SortableTableHead>
+                <SortableTableHead sortKey="id" sort={sort} onSort={toggle}>
+                  Key ID
+                </SortableTableHead>
                 <TableHead>Secret Key</TableHead>
-                <TableHead>Access</TableHead>
+                <SortableTableHead sortKey="access" sort={sort} onSort={toggle}>
+                  Access
+                </SortableTableHead>
               </TableRow>
             </TableHeader>
 
             <TableBody>
-              {keys.map((key, idx) => (
+              {sorted.map((key, idx) => (
                 <TableRow key={key.id}>
                   <TableCell>{idx + 1}</TableCell>
                   <TableCell>{key.name || "—"}</TableCell>

@@ -13,8 +13,18 @@ import Pagination from "@/components/ui/pagination";
 import Button from "@/components/ui/button";
 import { LayoutGrid, List } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTableSort } from "@/hooks/useTableSort";
+import { Bucket } from "./types";
 
 const PAGE_SIZE = 15;
+
+type Item = Bucket & { aliases: string[] };
+
+const bucketSortColumns = {
+  name: (b: Item) => b.aliases[0],
+  usage: (b: Item) => b.bytes,
+  objects: (b: Item) => b.objects,
+};
 
 const BucketsPage = () => {
   const { data } = useBuckets();
@@ -44,17 +54,20 @@ const BucketsPage = () => {
       );
     }
 
-    buckets = buckets.sort((a, b) => a.aliases[0].localeCompare(b.aliases[0]));
-
     return buckets;
   }, [data, search]);
+
+  // Sorting applies to every bucket, before pagination.
+  const { sort, sorted, toggle } = useTableSort(items, bucketSortColumns, {
+    initial: { key: "name", direction: "asc" },
+  });
 
   const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
   const page = Math.min(
     Math.max(1, Number(searchParams.get("page")) || 1),
     totalPages
   );
-  const pageItems = items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pageItems = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const setPage = (value: number) => {
     const params = new URLSearchParams(searchParams);
@@ -94,7 +107,7 @@ const BucketsPage = () => {
         <div className="mt-4 md:mt-8">
           {view === "list" ? (
             pageItems.length ? (
-              <BucketTable items={pageItems} />
+              <BucketTable items={pageItems} sort={sort} onSort={toggle} />
             ) : null
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8 items-stretch">

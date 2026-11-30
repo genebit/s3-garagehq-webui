@@ -18,6 +18,11 @@ import { handleError, dayjs } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { User } from "./types";
 import { confirmDialog } from "@/lib/confirm";
+import SortableTableHead from "@/components/ui/sortable-table-head";
+import { useTableSort } from "@/hooks/useTableSort";
+
+// Roles sort by rank rather than alphabetically.
+const ROLE_ORDER: Record<User["role"], number> = { owner: 0, admin: 1, developer: 2 };
 
 const UsersPage = () => {
   const { data, refetch } = useUsers();
@@ -43,6 +48,14 @@ const UsersPage = () => {
     }
   };
 
+  const { sort, sorted, toggle } = useTableSort(data, {
+    username: (u: User) => u.username,
+    email: (u: User) => u.email,
+    role: (u: User) => ROLE_ORDER[u.role],
+    buckets: (u: User) => (u.role === "developer" ? u.buckets.length : null),
+    created: (u: User) => new Date(u.createdAt),
+  });
+
   // Admins cannot modify owner accounts.
   const canModify = (user: User) => auth.isOwner || user.role !== "owner";
 
@@ -64,17 +77,27 @@ const UsersPage = () => {
               <TableHeader>
                 <TableRow>
                   <TableHead>#</TableHead>
-                  <TableHead>Username</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Buckets</TableHead>
-                  <TableHead>Created</TableHead>
+                  <SortableTableHead sortKey="username" sort={sort} onSort={toggle}>
+                    Username
+                  </SortableTableHead>
+                  <SortableTableHead sortKey="email" sort={sort} onSort={toggle}>
+                    Email
+                  </SortableTableHead>
+                  <SortableTableHead sortKey="role" sort={sort} onSort={toggle}>
+                    Role
+                  </SortableTableHead>
+                  <SortableTableHead sortKey="buckets" sort={sort} onSort={toggle}>
+                    Buckets
+                  </SortableTableHead>
+                  <SortableTableHead sortKey="created" sort={sort} onSort={toggle}>
+                    Created
+                  </SortableTableHead>
                   <TableHead />
                 </TableRow>
               </TableHeader>
 
               <TableBody>
-                {data?.map((user, idx) => (
+                {sorted.map((user, idx) => (
                   <TableRow key={user.id}>
                     <TableCell>{idx + 1}</TableCell>
                     <TableCell className="font-medium">

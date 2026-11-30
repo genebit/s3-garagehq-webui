@@ -17,7 +17,8 @@ import Actions from "./actions";
 import { BrowseContext, BrowseContextValue } from "./browse-context";
 import BulkActions from "./bulk-actions";
 import MoveDialog from "./move-dialog";
-import ObjectList from "./object-list";
+import ObjectList, { ObjectSortKey } from "./object-list";
+import { nextSort, SortState } from "@/lib/sort";
 import ObjectListNavigator from "./object-list-navigator";
 import PreviewPane from "./preview-pane";
 import RenameDialog from "./rename-dialog";
@@ -51,6 +52,8 @@ const BrowseTab = () => {
   const [previewKey, setPreviewKey] = useState<string | null>(null);
   const [renameKey, setRenameKey] = useState<string | null>(null);
   const [moveKeys, setMoveKeys] = useState<string[] | null>(null);
+  // Kept here so the sort survives moving between folders and pages.
+  const [sort, setSort] = useState<SortState<ObjectSortKey>>(null);
   const [dragging, setDragging] = useState(false);
   const dragCounter = useRef(0);
   const areaRef = useRef<HTMLDivElement>(null);
@@ -220,6 +223,8 @@ const BrowseTab = () => {
               search={search}
               selected={selected}
               onSelectedChange={setSelected}
+              sort={sort}
+              onSort={(key) => setSort((s) => nextSort(s, key))}
             />
           </Card>
 

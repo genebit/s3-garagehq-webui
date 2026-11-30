@@ -13,6 +13,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import SortableTableHead from "@/components/ui/sortable-table-head";
+import { SortState, sortRows } from "@/lib/sort";
 import { useBucketContext } from "../context";
 import { useBrowseContext } from "./browse-context";
 import { keyName, objectPath, selectRange, splitExtension } from "./browse-utils";
@@ -24,10 +26,14 @@ import { MenuTarget } from "./use-object-menu-items";
 const PAGE_SIZE = 50;
 const THUMBNAIL_EXTS = ["jpg", "jpeg", "png", "gif"];
 
+export type ObjectSortKey = "name" | "size" | "modified";
+
 type Props = {
   search: string;
   selected: string[];
   onSelectedChange: (keys: string[]) => void;
+  sort: SortState<ObjectSortKey>;
+  onSort: (key: ObjectSortKey) => void;
 };
 
 type Row = {
@@ -37,7 +43,30 @@ type Row = {
   lastModified?: Date;
 };
 
-const ObjectList = ({ search, selected, onSelectedChange }: Props) => {
+const SORT_HINT = "Sorts the items on this page";
+
+/** Folders stay above files. Folders only have a name, so they follow the
+ * name sort and otherwise keep the listing's order. */
+const sortObjectRows = (rows: Row[], sort: SortState<ObjectSortKey>) => {
+  if (!sort) return rows;
+  const dirs = rows.filter((r) => r.isDir);
+  const files = rows.filter((r) => !r.isDir);
+  const { key, direction } = sort;
+  return [
+    ...(key === "name" ? sortRows(dirs, (r) => keyName(r.key), direction) : dirs),
+    ...sortRows(
+      files,
+      key === "name"
+        ? (r) => keyName(r.key)
+        : key === "size"
+          ? (r) => r.size
+          : (r) => (r.lastModified ? new Date(r.lastModified) : null),
+      direction
+    ),
+  ];
+};
+
+const ObjectList = ({ search, selected, onSelectedChange, sort, onSort }: Props) => {
   const { bucketName } = useBucketContext();
   const browse = useBrowseContext();
   // S3 listing is cursor-based: cursors[i] is the token that loads page
@@ -58,15 +87,18 @@ const ObjectList = ({ search, selected, onSelectedChange }: Props) => {
     ...(page > 1 ? { next: cursors[page - 2] } : {}),
   });
 
-  const rows: Row[] = [
-    ...(data?.prefixes || []).map((key) => ({ key, isDir: true })),
-    ...(data?.objects || []).map((o) => ({
-      key: (data?.prefix || "") + o.objectKey,
-      isDir: false,
-      size: o.size,
-      lastModified: o.lastModified,
-    })),
-  ];
+  const rows: Row[] = sortObjectRows(
+    [
+      ...(data?.prefixes || []).map((key) => ({ key, isDir: true })),
+      ...(data?.objects || []).map((o) => ({
+        key: (data?.prefix || "") + o.objectKey,
+        isDir: false,
+        size: o.size,
+        lastModified: o.lastModified,
+      })),
+    ],
+    sort
+  );
   const allKeys = rows.map((r) => r.key);
 
   // Step back if the current page was emptied (e.g. after a bulk delete).
@@ -149,9 +181,15 @@ const ObjectList = ({ search, selected, onSelectedChange }: Props) => {
                   onCheckedChange={toggleAll}
                 />
               </TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Size</TableHead>
-              <TableHead>Last Modified</TableHead>
+              <SortableTableHead sortKey="name" sort={sort} onSort={onSort} title={SORT_HINT}>
+                Name
+              </SortableTableHead>
+              <SortableTableHead sortKey="size" sort={sort} onSort={onSort} title={SORT_HINT}>
+                Size
+              </SortableTableHead>
+              <SortableTableHead sortKey="modified" sort={sort} onSort={onSort} title={SORT_HINT}>
+                Last Modified
+              </SortableTableHead>
               <TableHead />
             </TableRow>
           </TableHeader>

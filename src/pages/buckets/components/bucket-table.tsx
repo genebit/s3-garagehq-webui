@@ -11,20 +11,34 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import SortableTableHead from "@/components/ui/sortable-table-head";
+import { SortState } from "@/lib/sort";
+
+type Item = Bucket & { aliases: string[] };
+
+export type BucketSortKey = "name" | "usage" | "objects";
 
 type Props = {
-  items: (Bucket & { aliases: string[] })[];
+  items: Item[];
+  sort: SortState<BucketSortKey>;
+  onSort: (key: BucketSortKey) => void;
 };
 
-const BucketTable = ({ items }: Props) => {
+const BucketTable = ({ items, sort, onSort }: Props) => {
   return (
     <Card className="overflow-x-auto">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Usage</TableHead>
-            <TableHead>Objects</TableHead>
+            <SortableTableHead sortKey="name" sort={sort} onSort={onSort}>
+              Name
+            </SortableTableHead>
+            <SortableTableHead sortKey="usage" sort={sort} onSort={onSort}>
+              Usage
+            </SortableTableHead>
+            <SortableTableHead sortKey="objects" sort={sort} onSort={onSort}>
+              Objects
+            </SortableTableHead>
             <TableHead />
           </TableRow>
         </TableHeader>

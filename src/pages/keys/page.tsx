@@ -20,6 +20,8 @@ import api from "@/lib/api";
 import { useAuth } from "@/hooks/useAuth";
 import DeveloperKeys from "./components/developer-keys";
 import { confirmDialog } from "@/lib/confirm";
+import SortableTableHead from "@/components/ui/sortable-table-head";
+import { useTableSort } from "@/hooks/useTableSort";
 
 const KeysPage = () => {
   const auth = useAuth();
@@ -85,6 +87,11 @@ const ManagerKeysPage = () => {
     return data?.filter((item) => item.id.includes(q) || item.name.includes(q));
   }, [data, search]);
 
+  const { sort, sorted, toggle } = useTableSort(items, {
+    name: (key) => key.name,
+    id: (key) => key.id,
+  });
+
   return (
     <div className="container">
       <Page title="Keys" />
@@ -107,15 +114,19 @@ const ManagerKeysPage = () => {
               <TableHeader>
                 <TableRow>
                   <TableHead>#</TableHead>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Key ID</TableHead>
+                  <SortableTableHead sortKey="name" sort={sort} onSort={toggle}>
+                    Name
+                  </SortableTableHead>
+                  <SortableTableHead sortKey="id" sort={sort} onSort={toggle}>
+                    Key ID
+                  </SortableTableHead>
                   <TableHead>Secret Key</TableHead>
                   <TableHead />
                 </TableRow>
               </TableHeader>
 
               <TableBody>
-                {items?.map((key, idx) => (
+                {sorted.map((key, idx) => (
                   <TableRow key={key.id}>
                     <TableCell>{idx + 1}</TableCell>
                     <TableCell>{key.name}</TableCell>
